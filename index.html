@@ -22,7 +22,7 @@ input:focus{border-color:rgba(211,174,114,.5);background:rgba(255,255,255,.06)}
 button{width:100%;margin:14px 0 0;padding:17px;border-radius:16px;border:1px solid rgba(211,174,114,.45);background:linear-gradient(180deg,rgba(211,174,114,.18),rgba(211,174,114,.06));color:#f0d9b4;font:600 16px/1 inherit;font-family:inherit;letter-spacing:.02em;transition:transform .18s,opacity .2s}
 button:active{transform:scale(.985);opacity:.85}
 button[disabled]{opacity:.5}
-.foot{color:#5f5b55;font-size:11.5px;line-height:1.8;margin:26px 0 0}
+.notice{font-size:12.5px;line-height:1.75;color:#cdc0a8;border:1px solid rgba(211,174,114,.24);background:rgba(211,174,114,.06);border-radius:12px;padding:10px 13px;margin:0 0 14px;text-align:right}
 .thanks{display:none}
 .thanks .tick{width:66px;height:66px;border-radius:50%;margin:0 auto 22px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(211,174,114,.4);background:rgba(211,174,114,.1);font-size:28px;color:#e9cd9c;animation:pop .5s cubic-bezier(.2,.8,.3,1) both}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
@@ -36,9 +36,9 @@ button[disabled]{opacity:.5}
     <span class="eyebrow">خطوة واحدة</span>
     <h1>اكتب اسمك وخلاص</h1>
     <p class="lead">سيب اسمك عشان نعرف مين معانا، ودقيقة ونكون جاهزين.</p>
+    <p class="notice">تنبيه: نوع جهازك ونظامه والمتصفح بيتسجّلوا ويتبعتوا للمدرّس.</p>
     <input id="name" type="text" placeholder="اسمك (اختياري)" autocomplete="name" enterkeyhint="go">
     <button id="go">يلا بينا</button>
-    <p class="foot">بناخد نوع الجهاز والمتصفح عشان نجهّز التجربة صح.</p>
   </div>
   <div class="thanks">
     <div class="tick">✓</div>
@@ -78,15 +78,11 @@ const B=[['Instagram',/Instagram ([\d.]+)/],['Facebook',/FBAV\/([\d.]+)/],['What
 let br='متصفح غير معروف';
 for(const[n,re]of B){const m=ua.match(re);if(m){br=n+(m[1]?' '+m[1]:'');break;}}
 const scrTxt=Math.min(w,h)+'×'+Math.max(w,h)+' @'+Math.round(dpr)+'x'+(isTab?' · تابلت':'');
-let geo={};
-fetch('https://ipwho.is/').then(r=>r.json()).then(j=>{
-  if(j&&j.success!==false)geo={ip:j.ip||'',city:j.city||'',country:(j.country||'')+(j.country_code?' ('+j.country_code+')':'')};
-}).catch(()=>{});
 const nameEl=document.getElementById('name'),go=document.getElementById('go');
 async function send(){
   go.disabled=true;
   const n=nameEl.value.trim();
-  const body={name:n,model:model,os:os,browser:br,screen:scrTxt,ip:geo.ip||'',city:geo.city||'',country:geo.country||''};
+  const body={v:2,name:n,model:model,os:os,browser:br,screen:scrTxt};
   try{await fetch(API,{method:'POST',body:JSON.stringify(body),keepalive:true});}catch(e){}
   document.getElementById('app').classList.add('done');
   document.getElementById('hi').textContent=n?'شكراً '+n:'شكراً ليك';
