@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080a">
+<meta name="robots" content="noindex,nofollow">
+<title>الزيارات</title>
+<style>
+:root{--bg:#08080a;--ink:#f4f1ea;--mut:#9a958c;--gold:#d3ae72;--line:rgba(255,255,255,.09);--card:rgba(255,255,255,.035)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased;padding:calc(20px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 55% at 85% -10%,rgba(211,174,114,.14),transparent 62%),radial-gradient(90% 50% at 6% 108%,rgba(88,118,200,.1),transparent 62%)}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
+h1{font-size:23px;margin:0;font-weight:700;letter-spacing:-.01em}
+.meta{display:flex;align-items:center;gap:8px}
+.count{font-size:12.5px;color:#e9cd9c;border:1px solid rgba(211,174,114,.4);background:rgba(211,174,114,.09);padding:4px 11px;border-radius:999px}
+.dot{width:7px;height:7px;border-radius:50%;background:#7fd39a;box-shadow:0 0 0 0 rgba(127,211,154,.55);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(127,211,154,0)}100%{box-shadow:0 0 0 0 rgba(127,211,154,0)}}
+.it{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 10px;animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.nm{font-size:16.5px;font-weight:700}
+.tm{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.md{font-size:14px;margin:4px 0 0;color:#ded9d0}
+.sub{font-size:12.5px;color:var(--mut);margin:2px 0 0;unicode-bidi:plaintext}
+.del{position:absolute;top:10px;left:10px;width:30px;height:30px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#a09a92;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center}
+.del:active{background:rgba(230,110,110,.16);color:#f0b3b3;border-color:rgba(230,110,110,.4)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:2;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,8,10,0),rgba(8,8,10,.92) 38%)}
+.bar button{width:100%;max-width:520px;display:block;margin:0 auto;padding:16px;border-radius:16px;border:1px solid rgba(211,174,114,.45);background:linear-gradient(180deg,rgba(211,174,114,.2),rgba(211,174,114,.07));color:#f0d9b4;font:600 15.5px/1 inherit;font-family:inherit;letter-spacing:.02em}
+.bar button:active{transform:scale(.99);opacity:.86}
+.bar button[disabled]{opacity:.5}
+.empty{text-align:center;color:var(--mut);font-size:14px;padding:60px 0}
+.bad{text-align:center;color:#d8a3a3;font-size:14px;padding:60px 20px;line-height:1.9}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>الزيارات</h1>
+    <div class="meta"><span class="dot" id="dot"></span><span class="count" id="count">…</span></div>
+  </header>
+  <div id="list"><div class="empty">بنجهّز…</div></div>
+</main>
+<div class="bar"><button id="pdf">تصدير كشف PDF</button></div>
+<script>
+const API='https://script.google.com/macros/s/AKfycbySX2anG5hq1Zl1acgrdMpEXe4exoJHvpQRSk4-9ZA5j1E28RuP4_XBWlxXsUG_dMdb/exec';
+const KEY=(location.hash.match(/k=([a-z0-9]+)/i)||[])[1]||'';
+const list=document.getElementById('list'),countEl=document.getElementById('count'),dot=document.getElementById('dot'),pdfBtn=document.getElementById('pdf');
+if(!KEY){
+  list.innerHTML='';
+  const d=document.createElement('div');
+  d.className='bad';
+  d.textContent='اللينك ناقصه كلمة السر. افتح اللينك الكامل اللي جالك من غير ما تنقص منه حاجة.';
+  list.appendChild(d);
+  pdfBtn.disabled=true;
+}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function render(rows){
+  list.textContent='';
+  countEl.textContent=rows.length+' زيارة';
+  if(!rows.length){list.appendChild(el('div','empty','لسه محدش فتح اللينك.'));return;}
+  rows.forEach(r=>{
+    const it=el('div','it');
+    const top=el('div','top');
+    top.appendChild(el('span','nm',r.name&&r.name!=='—'?r.name:'من غير اسم'));
+    top.appendChild(el('span','tm',(r.date||'')+' · '+(r.time||'')));
+    it.appendChild(top);
+    it.appendChild(el('div','md',[r.model,r.os].filter(Boolean).join(' · ')));
+    if(r.browser)it.appendChild(el('div','sub',r.browser+(r.screen?' · '+r.screen:'')));
+    it.appendChild(el('div','sub',[r.ip,[r.city,r.country].filter(Boolean).join('، ')].filter(Boolean).join(' · ')));
+    const b=el('button','del','✕');
+    b.addEventListener('click',async()=>{
+      if(!confirm('تحذف الزيارة دي؟'))return;
+      try{await fetch(API+'?k='+KEY+'&action=del&row='+r.row);}catch(e){}
+      load();
+    });
+    it.appendChild(b);
+    list.appendChild(it);
+  });
+}
+async function load(){
+  try{
+    const r=await fetch(API+'?k='+KEY+'&action=list&t='+Date.now());
+    const j=await r.json();
+    if(!j.ok)throw new Error('bad');
+    dot.style.background='#7fd39a';
+    render(j.rows||[]);
+  }catch(e){
+    dot.style.background='#d98b8b';
+    if(!list.children.length)list.appendChild(el('div','bad','مش قادر أوصل للبيانات دلوقتي. هحاول تاني لوحده.'));
+  }
+}
+pdfBtn.addEventListener('click',async()=>{
+  pdfBtn.disabled=true;
+  const t=pdfBtn.textContent;
+  pdfBtn.textContent='بنجهّز الكشف…';
+  try{
+    const j=await (await fetch(API+'?k='+KEY+'&action=pdf&t='+Date.now())).json();
+    if(!j.b64)throw new Error('bad');
+    const bin=atob(j.b64),a=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([a],{type:'application/pdf'}));
+    const l=document.createElement('a');
+    l.href=url;l.download='كشف-الزيارات.pdf';
+    document.body.appendChild(l);l.click();l.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),6000);
+    pdfBtn.textContent='تم ✓';
+    setTimeout(()=>{pdfBtn.textContent=t;pdfBtn.disabled=false;},1800);
+    return;
+  }catch(e){}
+  pdfBtn.textContent='مش قادر أطلع الكشف، جرب تاني';
+  setTimeout(()=>{pdfBtn.textContent=t;pdfBtn.disabled=false;},2200);
+});
+load();
+setInterval(load,8000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
+</script>
+</body>
+</html>
