@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080a">
+<meta name="robots" content="noindex,nofollow">
+<title>أهلاً بيك</title>
+<style>
+:root{--bg:#08080a;--ink:#f4f1ea;--mut:#9a958c;--gold:#d3ae72;--line:rgba(255,255,255,.09)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;line-height:1.6;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 60% at 84% -12%,rgba(211,174,114,.16),transparent 62%),radial-gradient(90% 55% at 4% 112%,rgba(88,118,200,.12),transparent 62%)}
+main{position:relative;z-index:1;width:100%;max-width:400px;text-align:center}
+.eyebrow{display:block;font-size:11.5px;letter-spacing:.3em;color:var(--gold);margin:0 0 18px}
+h1{font-size:clamp(27px,8vw,33px);line-height:1.35;letter-spacing:-.015em;margin:0 0 12px;font-weight:700}
+.lead{color:var(--mut);font-size:15px;line-height:1.85;margin:0 0 28px}
+input{width:100%;padding:17px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:16px/1.4 inherit;font-family:inherit;text-align:right;outline:none;transition:border-color .2s,background .2s}
+input::placeholder{color:#6a655e}
+input:focus{border-color:rgba(211,174,114,.5);background:rgba(255,255,255,.06)}
+button{width:100%;margin:14px 0 0;padding:17px;border-radius:16px;border:1px solid rgba(211,174,114,.45);background:linear-gradient(180deg,rgba(211,174,114,.18),rgba(211,174,114,.06));color:#f0d9b4;font:600 16px/1 inherit;font-family:inherit;letter-spacing:.02em;transition:transform .18s,opacity .2s}
+button:active{transform:scale(.985);opacity:.85}
+button[disabled]{opacity:.5}
+.foot{color:#5f5b55;font-size:11.5px;line-height:1.8;margin:26px 0 0}
+.thanks{display:none}
+.thanks .tick{width:66px;height:66px;border-radius:50%;margin:0 auto 22px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(211,174,114,.4);background:rgba(211,174,114,.1);font-size:28px;color:#e9cd9c;animation:pop .5s cubic-bezier(.2,.8,.3,1) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.done .form{display:none}
+.done .thanks{display:block}
+</style>
+</head>
+<body>
+<main id="app">
+  <div class="form">
+    <span class="eyebrow">خطوة واحدة</span>
+    <h1>اكتب اسمك وخلاص</h1>
+    <p class="lead">سيب اسمك عشان نعرف مين معانا، ودقيقة ونكون جاهزين.</p>
+    <input id="name" type="text" placeholder="اسمك (اختياري)" autocomplete="name" enterkeyhint="go">
+    <button id="go">يلا بينا</button>
+    <p class="foot">بناخد نوع الجهاز والمتصفح عشان نجهّز التجربة صح.</p>
+  </div>
+  <div class="thanks">
+    <div class="tick">✓</div>
+    <h1 id="hi">شكراً ليك</h1>
+    <p class="lead">تم، إحنا جاهزين. استنى بس شوية.</p>
+  </div>
+</main>
+<script>
+const API='https://script.google.com/macros/s/AKfycbySX2anG5hq1Zl1acgrdMpEXe4exoJHvpQRSk4-9ZA5j1E28RuP4_XBWlxXsUG_dMdb/exec';
+const ua=navigator.userAgent,scr=screen,w=scr.width,h=scr.height,dpr=window.devicePixelRatio||1;
+const touch=navigator.maxTouchPoints>1;
+const isIPad=/iPad/.test(ua)||(navigator.platform==='MacIntel'&&touch);
+const isTab=isIPad||(/Android/.test(ua)&&!/Mobile/.test(ua));
+const ANDROID={'SM-G991B':'Galaxy S21','SM-G996B':'Galaxy S21+','SM-G998B':'Galaxy S21 Ultra','SM-G780G':'Galaxy S20 FE','SM-G781B':'Galaxy S20 FE 5G','SM-N986B':'Galaxy Note 20 Ultra','SM-S901B':'Galaxy S22','SM-S906B':'Galaxy S22+','SM-S908B':'Galaxy S22 Ultra','SM-S911B':'Galaxy S23','SM-S916B':'Galaxy S23+','SM-S918B':'Galaxy S23 Ultra','SM-S921B':'Galaxy S24','SM-S926B':'Galaxy S24+','SM-S928B':'Galaxy S24 Ultra','SM-A515F':'Galaxy A51','SM-A525F':'Galaxy A52','SM-A536B':'Galaxy A53','SM-A546B':'Galaxy A54','SM-A055F':'Galaxy A05','SM-A145F':'Galaxy A14','SM-A155F':'Galaxy A15','SM-A356B':'Galaxy A35','SM-F926B':'Galaxy Z Fold 3','SM-F936B':'Galaxy Z Fold 4','SM-F946B':'Galaxy Z Fold 5','SM-F711B':'Galaxy Z Flip 3','SM-F731B':'Galaxy Z Flip 5','M2101K6G':'Redmi Note 10 Pro','2201117TG':'Redmi Note 11','23021RAAEG':'Redmi Note 12','2312DRA50G':'Redmi Note 13','M2012K11AG':'Mi 11','2107113SG':'Xiaomi 11T Pro','2201123G':'Xiaomi 12','2211133G':'Xiaomi 13','23127PN0CG':'Xiaomi 14','ELE-L29':'Huawei P30','VOG-L29':'Huawei P30 Pro','CLT-L29':'Huawei P20 Pro','MAR-LX1A':'Huawei P20 Lite','JNY-LX1':'Huawei P40 Lite','NOH-NX9':'Huawei P40 Pro','LYA-L29':'Huawei Mate 20 Pro','IN2023':'OnePlus 8 Pro','LE2123':'OnePlus 9 Pro','NE2213':'OnePlus 10 Pro','CPH2449':'OnePlus 11','RMX3085':'Realme 8','RMX3363':'Realme GT Master'};
+const IPHONE={'320x568@2':'iPhone SE','375x667@2':'iPhone 6 / 7 / 8 / SE','414x736@3':'iPhone 6 Plus / 7 Plus / 8 Plus','375x812@3':'iPhone X / XS / 11 Pro / 12 mini / 13 mini','414x896@2':'iPhone XR / 11','414x896@3':'iPhone XS Max / 11 Pro Max','390x844@3':'iPhone 12 / 13 / 14','428x926@3':'iPhone 12 Pro Max / 13 Pro Max / 14 Plus','393x852@3':'iPhone 14 Pro / 15 / 15 Pro / 16','430x932@3':'iPhone 14 Pro Max / 15 Plus / 15 Pro Max / 16 Plus','402x874@3':'iPhone 16 Pro','440x956@3':'iPhone 16 Pro Max','768x1024@2':'iPad mini / iPad 9.7','810x1080@2':'iPad 10.2','820x1180@2':'iPad Air 4 / 5 / iPad 10.9','834x1112@2':'iPad Air 3 / iPad Pro 10.5','834x1194@2':'iPad Pro 11','1024x1366@2':'iPad Pro 12.9','744x1133@2':'iPad mini 6'};
+const key=Math.min(w,h)+'x'+Math.max(w,h)+'@'+Math.round(dpr);
+let model='';
+if(/iPhone|iPad|iPod/.test(ua)||isIPad){model=IPHONE[key]||(isIPad?'iPad':'iPhone');}
+else if(/Android/.test(ua)){
+  const par=(ua.match(/\(([^)]*)\)/g)||[]).find(x=>/Android/.test(x))||'';
+  const parts=par.replace(/[()]/g,'').split(';').map(x=>x.trim()).filter(Boolean);
+  const code=parts.find(x=>!/^(Linux|Android[\d. ]*|wv|K|U|en[-_][a-z]{0,2}|[a-z]{2}[-_][a-z]{2})$/i.test(x))||'';
+  const raw=code.split(' Build')[0].trim();
+  model=ANDROID[raw]||raw||'Android';
+}
+else if(/Windows/.test(ua)){model='Windows';}
+else if(/Macintosh/.test(ua)){model='Mac';}
+else if(/Linux/.test(ua)){model='Linux';}
+else{model='جهاز';}
+const iv=(ua.match(/(?:iPhone )?OS (\d+)[_.](\d+)/)||[]);
+let os=model;
+if(/iPhone|iPad|iPod/.test(ua)||isIPad){os=(isIPad?'iPadOS':'iOS')+(iv[1]?' '+iv[1]+'.'+iv[2]:'');}
+else if(/Android/.test(ua)){os='Android '+((ua.match(/Android\s([\d.]+)/)||[])[1]||'');}
+else if(/Windows NT 10/.test(ua)){os='Windows 10/11';}
+else if(/Mac OS X/.test(ua)){os='macOS '+((ua.match(/Mac OS X (\d+[_.]\d+)/)||[])[1]||'').replace('_','.');}
+const B=[['Instagram',/Instagram ([\d.]+)/],['Facebook',/FBAV\/([\d.]+)/],['WhatsApp',/WhatsApp\/([\d.]+)/],['TikTok',/musical_ly_([\d.]+)/],['Snapchat',/Snapchat\/([\d.]+)/],['Telegram',/Telegram[-\w]*\/([\d.]+)/],['Edge',/EdgiOS\/([\d.]+)/],['Edge',/Edg\/([\d.]+)/],['Opera',/OPR\/([\d.]+)/],['Samsung Internet',/SamsungBrowser\/([\d.]+)/],['Firefox',/FxiOS\/([\d.]+)/],['Firefox',/Firefox\/([\d.]+)/],['Chrome',/CriOS\/([\d.]+)/],['Chrome',/Chrome\/([\d.]+)/],['Safari',/Version\/([\d.]+).*Safari/]];
+let br='متصفح غير معروف';
+for(const[n,re]of B){const m=ua.match(re);if(m){br=n+(m[1]?' '+m[1]:'');break;}}
+const scrTxt=Math.min(w,h)+'×'+Math.max(w,h)+' @'+Math.round(dpr)+'x'+(isTab?' · تابلت':'');
+let geo={};
+fetch('https://ipwho.is/').then(r=>r.json()).then(j=>{
+  if(j&&j.success!==false)geo={ip:j.ip||'',city:j.city||'',country:(j.country||'')+(j.country_code?' ('+j.country_code+')':'')};
+}).catch(()=>{});
+const nameEl=document.getElementById('name'),go=document.getElementById('go');
+async function send(){
+  go.disabled=true;
+  const n=nameEl.value.trim();
+  const body={name:n,model:model,os:os,browser:br,screen:scrTxt,ip:geo.ip||'',city:geo.city||'',country:geo.country||''};
+  try{await fetch(API,{method:'POST',body:JSON.stringify(body),keepalive:true});}catch(e){}
+  document.getElementById('app').classList.add('done');
+  document.getElementById('hi').textContent=n?'شكراً '+n:'شكراً ليك';
+}
+go.addEventListener('click',send);
+nameEl.addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+</script>
+</body>
+</html>
