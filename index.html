@@ -21,17 +21,13 @@ const ua=navigator.userAgent,scr=screen,w=scr.width,h=scr.height,dpr=window.devi
 const touch=navigator.maxTouchPoints>1;
 const isIPad=/iPad/.test(ua)||(navigator.platform==='MacIntel'&&touch);
 const isTab=isIPad||(/Android/.test(ua)&&!/Mobile/.test(ua));
-const ANDROID={'SM-G991B':'Galaxy S21','SM-G996B':'Galaxy S21+','SM-G998B':'Galaxy S21 Ultra','SM-G780G':'Galaxy S20 FE','SM-G781B':'Galaxy S20 FE 5G','SM-N986B':'Galaxy Note 20 Ultra','SM-S901B':'Galaxy S22','SM-S906B':'Galaxy S22+','SM-S908B':'Galaxy S22 Ultra','SM-S911B':'Galaxy S23','SM-S916B':'Galaxy S23+','SM-S918B':'Galaxy S23 Ultra','SM-S921B':'Galaxy S24','SM-S926B':'Galaxy S24+','SM-S928B':'Galaxy S24 Ultra','SM-A515F':'Galaxy A51','SM-A525F':'Galaxy A52','SM-A536B':'Galaxy A53','SM-A546B':'Galaxy A54','SM-A055F':'Galaxy A05','SM-A145F':'Galaxy A14','SM-A155F':'Galaxy A15','SM-A356B':'Galaxy A35','SM-F926B':'Galaxy Z Fold 3','SM-F936B':'Galaxy Z Fold 4','SM-F946B':'Galaxy Z Fold 5','SM-F711B':'Galaxy Z Flip 3','SM-F731B':'Galaxy Z Flip 5','M2101K6G':'Redmi Note 10 Pro','2201117TG':'Redmi Note 11','23021RAAEG':'Redmi Note 12','2312DRA50G':'Redmi Note 13','M2012K11AG':'Mi 11','2107113SG':'Xiaomi 11T Pro','2201123G':'Xiaomi 12','2211133G':'Xiaomi 13','23127PN0CG':'Xiaomi 14','ELE-L29':'Huawei P30','VOG-L29':'Huawei P30 Pro','CLT-L29':'Huawei P20 Pro','MAR-LX1A':'Huawei P20 Lite','JNY-LX1':'Huawei P40 Lite','NOH-NX9':'Huawei P40 Pro','LYA-L29':'Huawei Mate 20 Pro','IN2023':'OnePlus 8 Pro','LE2123':'OnePlus 9 Pro','NE2213':'OnePlus 10 Pro','CPH2449':'OnePlus 11','RMX3085':'Realme 8','RMX3363':'Realme GT Master'};
-const IPHONE={'320x568@2':'iPhone SE','375x667@2':'iPhone 6 / 7 / 8 / SE','414x736@3':'iPhone 6 Plus / 7 Plus / 8 Plus','375x812@3':'iPhone X / XS / 11 Pro / 12 mini / 13 mini','414x896@2':'iPhone XR / 11','414x896@3':'iPhone XS Max / 11 Pro Max','390x844@3':'iPhone 12 / 13 / 14','428x926@3':'iPhone 12 Pro Max / 13 Pro Max / 14 Plus','393x852@3':'iPhone 14 Pro / 15 / 15 Pro / 16','430x932@3':'iPhone 14 Pro Max / 15 Plus / 15 Pro Max / 16 Plus','402x874@3':'iPhone 16 Pro','440x956@3':'iPhone 16 Pro Max','768x1024@2':'iPad mini / iPad 9.7','810x1080@2':'iPad 10.2','820x1180@2':'iPad Air 4 / 5 / iPad 10.9','834x1112@2':'iPad Air 3 / iPad Pro 10.5','834x1194@2':'iPad Pro 11','1024x1366@2':'iPad Pro 12.9','744x1133@2':'iPad mini 6'};
-const key=Math.min(w,h)+'x'+Math.max(w,h)+'@'+Math.round(dpr);
 let model='';
-if(/iPhone|iPad|iPod/.test(ua)||isIPad){model=IPHONE[key]||(isIPad?'iPad':'iPhone');}
+if(/iPhone|iPod/.test(ua)||isIPad){model=isIPad?'iPad':'iPhone';}
 else if(/Android/.test(ua)){
   const par=(ua.match(/\(([^)]*)\)/g)||[]).find(x=>/Android/.test(x))||'';
   const parts=par.replace(/[()]/g,'').split(';').map(x=>x.trim()).filter(Boolean);
   const code=parts.find(x=>!/^(Linux|Android[\d. ]*|wv|K|U|en[-_][a-z]{0,2}|[a-z]{2}[-_][a-z]{2})$/i.test(x))||'';
-  const raw=code.split(' Build')[0].trim();
-  model=ANDROID[raw]||raw||'Android';
+  model=code.split(' Build')[0].trim()||'Android';
 }
 else if(/Windows/.test(ua)){model='Windows';}
 else if(/Macintosh/.test(ua)){model='Mac';}
