@@ -38,7 +38,15 @@ h1{font-size:23px;margin:0;font-weight:700;letter-spacing:-.01em}
 .empty{text-align:center;color:var(--mut);font-size:14px;padding:60px 0}
 .note{color:#7d786f;font-size:11.5px;line-height:1.8;margin:14px 2px 0;text-align:center}
 .bad{text-align:center;color:#d8a3a3;font-size:14px;padding:60px 20px;line-height:1.9}
+.gate{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
+.gate[hidden]{display:none}
+.gate .box{max-width:360px;text-align:center}
+.gate h2{font-size:19px;margin:0 0 8px}
+.gate p{color:var(--mut);font-size:13.5px;margin:0 0 20px;line-height:1.8}
+.gate button{width:100%;padding:15px;border-radius:14px;border:1px solid rgba(211,174,114,.45);background:linear-gradient(180deg,rgba(211,174,114,.2),rgba(211,174,114,.07));color:#f0d9b4;font:600 15px/1 inherit;font-family:inherit}
+.gate .who{color:#7d786f;font-size:11.5px;margin-top:16px}
 </style>
+
 </head>
 <body>
 <main>
@@ -51,26 +59,30 @@ h1{font-size:23px;margin:0;font-weight:700;letter-spacing:-.01em}
 </main>
 <div class="undo" id="undo" hidden><button id="ub">تراجع عن آخر حذف</button></div>
 <div class="bar"><button id="pdf">تصدير كشف PDF</button></div>
-<script>
-const API='https://script.google.com/macros/s/AKfycbySX2anG5hq1Zl1acgrdMpEXe4exoJHvpQRSk4-9ZA5j1E28RuP4_XBWlxXsUG_dMdb/exec';
-const KEY=(location.hash.match(/k=([a-z0-9]+)/i)||[])[1]||'';
-const list=document.getElementById('list'),countEl=document.getElementById('count'),dot=document.getElementById('dot'),pdfBtn=document.getElementById('pdf'),undoBox=document.getElementById('undo'),ub=document.getElementById('ub');
-if(!KEY){
-  list.innerHTML='';
-  const d=document.createElement('div');
-  d.className='bad';
-  d.textContent='اللينك ناقصه كلمة السر. افتح اللينك الكامل اللي جالك من غير ما تنقص منه حاجة.';
-  list.appendChild(d);
-  pdfBtn.disabled=true;
-}
-function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+<div class="gate" id="gate" hidden>
+  <div class="box">
+    <h2>الزيارات</h2>
+    <p>الصفحة دي لصاحب اللينك بس. سجّل دخول بجوجل عشان تشوف الزيارات.</p>
+    <button id="gi">تسجيل الدخول بجوجل</button>
+    <div class="who" id="who"></div>
+  </div>
+</div>
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,setPersistence,browserLocalPersistence}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import{getDatabase,ref,onValue,set,remove,get,onDisconnect}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+const CFG={apiKey:"AIzaSyC73gCa1U-8Y9Z2Y_Q2qYmeBl4D2WyOgRQ",authDomain:"phone-info-fe077.firebaseapp.com",databaseURL:"https://phone-info-fe077-default-rtdb.europe-west1.firebasedatabase.app",projectId:"phone-info-fe077",storageBucket:"phone-info-fe077.firebasestorage.app",messagingSenderId:"349487529571",appId:"1:349487529571:web:410e04090083a8ded34256"};
+const ALLOW='ah5131555@gmail.com';
 const T0=performance.now();
 const P={first:null,tap:null,visit:null};
-window.__perf=P;
-const CK='pi_list_v1';
-let currentRows=[];
-function saveCache(rows,rev){try{localStorage.setItem(CK,JSON.stringify({r:rows,v:rev||'',t:Date.now()}));}catch(e){}}
-function readCache(){try{const j=JSON.parse(localStorage.getItem(CK)||'null');return j&&j.r&&j.r.length?j:null;}catch(e){return null;}}
+window.__perf=P;window.__lastAdd=null;
+const CK='pi_list_v2';
+const list=document.getElementById('list'),countEl=document.getElementById('count'),dot=document.getElementById('dot'),pdfBtn=document.getElementById('pdf'),undoBox=document.getElementById('undo'),ub=document.getElementById('ub'),gate=document.getElementById('gate'),gi=document.getElementById('gi'),who=document.getElementById('who');
+const app=initializeApp(CFG),auth=getAuth(app),db=getDatabase(app);
+let rows=[],unsub=null,ready=false;
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function saveCache(r){try{localStorage.setItem(CK,JSON.stringify({r:r,t:Date.now()}));}catch(e){}}
+function readCache(){try{const j=JSON.parse(localStorage.getItem(CK)||'null');return j&&j.r&&j.r.length?j.r:null;}catch(e){return null;}}
 const cards=new Map();
 function sig(r){return [r.name,r.model,r.os,r.browser,r.screen,r.ip,r.ipCity,r.country,r.time,r.date,r.id,r.ua].join('|');}
 function makeCard(){
@@ -80,7 +92,7 @@ function makeCard(){
   top.appendChild(nm);top.appendChild(tm);
   const md=el('div','md'),sub=el('div','sub'),ipd=el('div','sub'),ua=el('div','ua');
   const b=el('button','del','✕');
-  b.addEventListener('click',()=>delRow(it.dataset.id));
+  b.addEventListener('click',()=>delRow(it.dataset.key));
   it.appendChild(top);it.appendChild(md);it.appendChild(sub);it.appendChild(ipd);it.appendChild(ua);it.appendChild(b);
   it._nm=nm;it._tm=tm;it._md=md;it._sub=sub;it._ip=ipd;it._ua=ua;it._sig='';
   return it;
@@ -89,7 +101,7 @@ function fill(it,r){
   const s=sig(r);
   if(it._sig===s)return;
   it._sig=s;
-  it.dataset.id=r.id||'';
+  it.dataset.key=r.key||'';
   it._nm.textContent=r.name&&r.name!=='—'?r.name:'من غير اسم';
   it._tm.textContent=(r.date||'')+' · '+(r.time||'');
   it._md.textContent=[r.model,r.os].filter(Boolean).join(' · ');
@@ -100,15 +112,15 @@ function fill(it,r){
 }
 function setDot(c){if(dot._c!==c){dot._c=c;dot.style.background=c;}}
 function setCount(t){if(countEl.textContent!==t)countEl.textContent=t;}
-function render(rows){
+function render(rs){
   if(P.first===null)P.first=performance.now()-T0;
   const known=new Set(cards.keys());
-  if(known.size&&P.visit===null){
-    for(const r of rows){const k=r.id||('r'+r.row);if(!known.has(k)){P.visit=Date.now();break;}}
+  if(ready){
+    for(const r of rs){const k=r.key;if(!known.has(k)){P.visit=Date.now();window.__lastAdd={key:k,at:Date.now()};break;}}
   }
-  currentRows=rows;
-  setCount(rows.length+' زيارة');
-  if(!rows.length){
+  rows=rs;
+  setCount(rs.length+' زيارة');
+  if(!rs.length){
     cards.forEach(n=>n.remove());
     cards.clear();
     let e=list.querySelector('.empty');
@@ -119,119 +131,184 @@ function render(rows){
   const emp=list.querySelector('.empty');
   if(emp)emp.remove();
   const seen=new Set();
-  let ref=list.firstChild;
-  rows.forEach(r=>{
-    const key=r.id||('r'+r.row);
+  let ref2=list.firstChild;
+  rs.forEach(r=>{
+    const key=r.key;
     seen.add(key);
     let it=cards.get(key);
     if(!it){it=makeCard();cards.set(key,it);}
     fill(it,r);
-    if(it===ref)ref=ref.nextSibling;
-    else list.insertBefore(it,ref||null);
+    if(it===ref2)ref2=ref2.nextSibling;
+    else list.insertBefore(it,ref2||null);
   });
   cards.forEach((n,k)=>{if(!seen.has(k)){n.remove();cards.delete(k);}});
 }
-async function call(url){
-  let last=null;
-  for(let i=0;i<3;i++){
-    try{
-      const r=await fetch(url+'&t='+Date.now());
-      const txt=await r.text();
-      return JSON.parse(txt);
-    }catch(e){last=e;await new Promise(z=>setTimeout(z,600));}
+function snapRows(v){
+  const out=[];
+  if(v)for(const k of Object.keys(v)){
+    const r=v[k]||{};
+    out.push({key:k,id:r.id||k,name:r.name||'',model:r.model||'',os:r.os||'',browser:r.browser||'',screen:r.screen||'',ip:r.ip||'',ipCity:r.ipCity||'',country:r.country||'',time:r.time||'',date:r.date||'',ua:r.ua||'',ts:Number(r.ts)||0});
   }
-  throw last||new Error('net');
+  out.sort((a,b)=>b.ts-a.ts);
+  return out;
 }
-async function delRow(id){
-  if(!id){alert('الزيارة دي مش معاها معرّف. اعمل تحديث للصفحة وجرب تاني.');return;}
-  if(!confirm('تحذف الزيارة دي؟'))return;
-  const snap=currentRows.slice();
-  const t0=performance.now();
-  const node=cards.get(id);
-  if(node){node.remove();cards.delete(id);}
-  currentRows=currentRows.filter(r=>r.id!==id);
-  setCount(currentRows.length+' زيارة');
-  undoBox.hidden=false;
-  P.tap=performance.now()-t0;
-  stop();
+function cairoNow(){
+  const d=new Date();
+  const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+  const time=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);
+  return{date,time};
+}
+async function delRow(key){
+  const t=performance.now();
+  const i=rows.findIndex(r=>r.key===key);
+  if(i<0)return;
+  const row=rows[i];
+  const copy=rows.slice();
+  rows=rows.slice(0,i).concat(rows.slice(i+1));
+  render(rows);
+  P.tap=performance.now()-t;
+  const stamp=cairoNow();
   let ok=false;
   try{
-    const j=await call(API+'?k='+KEY+'&action=del&id='+encodeURIComponent(id));
-    if(j.ok){ok=true;if(j.rev)lastRev=j.rev;render(j.rows||[]);}
+    await set(ref(db,'deleted/'+key),Object.assign({},row,{delAt:stamp.date+' '+stamp.time}));
+    await remove(ref(db,'visits/'+key));
+    ok=true;
   }catch(e){}
-  if(!ok){render(snap);undoBox.hidden=true;alert('مش عارف أحذف دلوقتي، رجّعت الزيارة زي ما كانت. جرب تاني.');}
-  fastUntil=Date.now()+600000;loop();
+  if(!ok){rows=copy;render(rows);alert('مش عارف أحذف دلوقتي، رجّعت الزيارة زي ما كانت. جرب تاني.');}
+  undoBox.hidden=false;
 }
-async function load(){
-  try{
-    const r=await fetch(API+'?k='+KEY+'&action=list&t='+Date.now());
-    const j=await r.json();
-    if(!j.ok)throw new Error('bad');
-    if(j.rev)lastRev=j.rev;
-    setDot('#7fd39a');
-    render(j.rows||[]);
-    if((j.rows||[]).length||j.total===0)saveCache(j.rows||[],j.rev);
-  }catch(e){
-    setDot('#d98b8b');
-    if(!list.children.length)list.appendChild(el('div','bad','مش قادر أوصل للبيانات دلوقتي. هحاول تاني لوحده.'));
-  }
-}
-pdfBtn.addEventListener('click',async()=>{
-  pdfBtn.disabled=true;
-  const t=pdfBtn.textContent;
-  pdfBtn.textContent='بنجهّز الكشف…';
-  try{
-    const j=await (await fetch(API+'?k='+KEY+'&action=pdf&t='+Date.now())).json();
-    if(!j.b64)throw new Error('bad');
-    const bin=atob(j.b64),a=new Uint8Array(bin.length);
-    for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
-    const url=URL.createObjectURL(new Blob([a],{type:'application/pdf'}));
-    const l=document.createElement('a');
-    l.href=url;l.download='كشف-الزيارات.pdf';
-    document.body.appendChild(l);l.click();l.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),6000);
-    pdfBtn.textContent='تم ✓';
-    setTimeout(()=>{pdfBtn.textContent=t;pdfBtn.disabled=false;},1800);
-    return;
-  }catch(e){}
-  pdfBtn.textContent='مش قادر أطلع الكشف، جرب تاني';
-  setTimeout(()=>{pdfBtn.textContent=t;pdfBtn.disabled=false;},2200);
-});
-ub.addEventListener('click',async()=>{
+async function undo(){
   ub.disabled=true;
-  stop();
   try{
-    const j=await call(API+'?k='+KEY+'&action=undo');
-    if(j.ok){undoBox.hidden=true;if(j.rev)lastRev=j.rev;render(j.rows||[]);}
-    else alert('مفيش زيارة محذوفة ترجع.');
+    const s=await get(ref(db,'deleted'));
+    if(!s.exists()){alert('مفيش زيارة محذوفة ترجع.');return;}
+    const v=s.val();
+    const ks=Object.keys(v).sort((a,b)=>String(v[b].delAt||'').localeCompare(String(v[a].delAt||'')));
+    const k=ks[0];
+    const o=Object.assign({},v[k]);
+    delete o.delAt;
+    await set(ref(db,'visits/'+k),o);
+    await remove(ref(db,'deleted/'+k));
+    undoBox.hidden=true;
   }catch(e){alert('مش قادر أوصل للسيرفر. جرب تاني بعد لحظة.');}
   ub.disabled=false;
-  fastUntil=Date.now()+600000;loop();
-});
-let lastRev='',timer=null,fastUntil=Date.now()+600000;
-async function tick(){
-  if(document.hidden)return;
+}
+function fmtCell(x){return String(x==null?'':x);}
+function cut(ctx,text,w){
+  let t=fmtCell(text);
+  if(ctx.measureText(t).width<=w)return t;
+  while(t.length>1&&ctx.measureText(t+'…').width>w)t=t.slice(0,-1);
+  return t+'…';
+}
+async function exportPdf(){
+  pdfBtn.disabled=true;
+  const lbl=pdfBtn.textContent;
+  pdfBtn.textContent='بنجهّز الكشف…';
   try{
-    const j=await (await fetch(API+'?k='+KEY+'&action=rev&t='+Date.now())).json();
-    if(j.ok)fastUntil=Math.max(fastUntil,Date.now());
+    const mod=await import('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    const jsPDF=mod.jsPDF||(mod.default&&mod.default.jsPDF);
+    const W=1600,pad=40,headH=150,rowH=96,footH=60;
+    const H=headH+rowH*(rows.length+1)+footH;
+    const c=document.createElement('canvas');
+    c.width=W;c.height=Math.max(H,400);
+    const x=c.getContext('2d');
+    x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);
+    const st=cairoNow();
+    x.direction='rtl';x.textAlign='right';x.fillStyle='#111111';
+    x.font='700 44px Tahoma,Arial,sans-serif';
+    x.fillText('كشف زوار اللينك',W-pad,70);
+    x.font='400 26px Tahoma,Arial,sans-serif';x.fillStyle='#555555';
+    x.fillText('عدد الزيارات: '+rows.length+'     '+st.date+'  '+st.time,W-pad,112);
+    const cols=[{k:'name',w:250,ar:1,l:'الاسم'},{k:'model',w:300,ar:0,l:'الموديل'},{k:'os',w:200,ar:0,l:'النظام'},{k:'city',w:230,ar:1,l:'المدينة'},{k:'ip',w:230,ar:0,l:'IP'},{k:'when',w:270,ar:0,l:'الوقت'}];
+    let y=headH;
+    x.fillStyle='#f2ead9';x.fillRect(pad,y-rowH+28,W-2*pad,rowH-8);
+    let cx=W-pad;
+    x.font='700 27px Tahoma,Arial,sans-serif';x.fillStyle='#111111';
+    for(const col of cols){
+      if(col.ar){x.direction='rtl';x.textAlign='right';x.fillText(col.l,cx-10,y);}
+      else{x.direction='ltr';x.textAlign='left';x.fillText(col.l,cx-col.w+10,y);}
+      cx-=col.w;
+    }
+    y+=rowH;
+    x.font='400 25px Tahoma,Arial,sans-serif';
+    rows.forEach(r=>{
+      const city=[r.ipCity,r.country].filter(Boolean).join('، ');
+      const vals={name:r.name||'بدون اسم',model:r.model||'',os:r.os||'',city:city,ip:r.ip||'',when:(r.date||'')+' '+(r.time||'')};
+      let cx2=W-pad;
+      x.fillStyle='#222222';
+      for(const col of cols){
+        const t=cut(x,vals[col.k],col.w-24);
+        if(col.ar){x.direction='rtl';x.textAlign='right';x.fillText(t,cx2-10,y);}
+        else{x.direction='ltr';x.textAlign='left';x.fillText(t,cx2-col.w+10,y);}
+        cx2-=col.w;
+      }
+      x.strokeStyle='#e6e6e6';x.lineWidth=1;x.beginPath();x.moveTo(pad,y+22);x.lineTo(W-pad,y+22);x.stroke();
+      y+=rowH;
+    });
+    const img=c.toDataURL('image/jpeg',0.94);
+    const pdf=new jsPDF({orientation:'landscape',unit:'pt',format:'a4'});
+    const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight();
+    const iw=pw-28,scale=iw/W,sliceH=Math.floor((ph-28)/scale);
+    let sy=0,first=true;
+    while(sy<c.height){
+      const h=Math.min(sliceH,c.height-sy);
+      const sc=document.createElement('canvas');
+      sc.width=W;sc.height=h;
+      const sx=sc.getContext('2d');
+      sx.drawImage(c,0,sy,W,h,0,0,W,h);
+      if(!first)pdf.addPage();
+      pdf.addImage(sc.toDataURL('image/jpeg',0.94),'JPEG',14,14,iw,h*scale);
+      first=false;sy+=h;
+    }
+    pdf.save('كشف-الزيارات.pdf');
+    pdfBtn.textContent='تم ✓';
+    setTimeout(()=>{pdfBtn.textContent=lbl;pdfBtn.disabled=false;},1800);
+  }catch(e){
+    pdfBtn.textContent='مش قادر أطلع الكشف، جرب تاني';
+    setTimeout(()=>{pdfBtn.textContent=lbl;pdfBtn.disabled=false;},2200);
+  }
+}
+function startApp(u){
+  gate.hidden=true;
+  who.textContent='';
+  const c=readCache();
+  if(c)render(c.map(o=>Object.assign({key:o.key||o.id},o)));
+  if(unsub)unsub();
+  unsub=onValue(ref(db,'visits'),s=>{
+    const rs=snapRows(s.val());
+    if(!ready){ready=true;}
+    render(rs);
+    if(rs.length)saveCache(rs);
     setDot('#7fd39a');
-    if(j.ok&&j.rev!==lastRev){lastRev=j.rev;await load();}
-  }catch(e){setDot('#d98b8b');}
+  },()=>{setDot('#d98b8b');if(!list.children.length)list.appendChild(el('div','bad','مش قادر أوصل للبيانات. الحساب ده مش مسموح له بالقراءة.'));});
 }
-function loop(){
-  clearTimeout(timer);
-  timer=null;
-  if(document.hidden)return;
-  const d=Date.now()<fastUntil?1000:5000;
-  timer=setTimeout(async()=>{await tick();loop();},d);
+function showGate(msg){
+  gate.hidden=false;
+  who.textContent=msg||'';
+  setCount('—');
+  list.textContent='';
+  list.appendChild(el('div','empty','بنجهّز…'));
+  setDot('#6d6860');
 }
-function stop(){clearTimeout(timer);timer=null;}
-document.addEventListener('pointerdown',()=>{fastUntil=Date.now()+600000;if(!timer&&!document.hidden)loop();},{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else{fastUntil=Date.now()+600000;tick().then(loop);}});
-const c=readCache();
-if(c){lastRev=c.v||'';render(c.r);}
-load();
-if(!document.hidden)loop();
+gi.addEventListener('click',async()=>{
+  gi.disabled=true;
+  try{await setPersistence(auth,browserLocalPersistence);}catch(e){}
+  try{await signInWithPopup(auth,new GoogleAuthProvider());}
+  catch(e){
+    if(e&&/popup-blocked|popup-closed-by-user|cancelled-popup-request/.test(e.code||'')){try{await signInWithRedirect(auth,new GoogleAuthProvider());}catch(x){}}
+  }
+  gi.disabled=false;
+});
+getRedirectResult(auth).catch(()=>{});
+onAuthStateChanged(auth,u=>{
+  if(u&&String(u.email||'').toLowerCase()===ALLOW){startApp(u);}
+  else{
+    if(u)signOut(auth);
+    showGate(u?'الحساب ده مش مسموح له بالدخول.':'');
+  }
+});
+pdfBtn.addEventListener('click',exportPdf);
+ub.addEventListener('click',undo);
 </script>
 </body>
 </html>
