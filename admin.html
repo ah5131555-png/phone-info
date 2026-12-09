@@ -32,7 +32,9 @@ h1{font-size:23px;margin:0;font-weight:700;letter-spacing:-.01em}
 .bar button{width:100%;max-width:520px;display:block;margin:0 auto;padding:16px;border-radius:16px;border:1px solid rgba(211,174,114,.45);background:linear-gradient(180deg,rgba(211,174,114,.2),rgba(211,174,114,.07));color:#f0d9b4;font:600 15.5px/1 inherit;font-family:inherit;letter-spacing:.02em}
 .bar button:active{transform:scale(.99);opacity:.86}
 .bar button[disabled]{opacity:.5}
+.ua{color:#6d6860;font-size:10.5px;line-height:1.6;word-break:break-word;margin-top:6px;direction:ltr;text-align:right}
 .empty{text-align:center;color:var(--mut);font-size:14px;padding:60px 0}
+.note{color:#7d786f;font-size:11.5px;line-height:1.8;margin:14px 2px 0;text-align:center}
 .bad{text-align:center;color:#d8a3a3;font-size:14px;padding:60px 20px;line-height:1.9}
 </style>
 </head>
@@ -43,6 +45,7 @@ h1{font-size:23px;margin:0;font-weight:700;letter-spacing:-.01em}
     <div class="meta"><span class="dot" id="dot"></span><span class="count" id="count">…</span></div>
   </header>
   <div id="list"><div class="empty">بنجهّز…</div></div>
+  <div class="note">موديل الآيفون الدقيق مش متاح لأي صفحة ويب، بنعرض المقاس والنظام بس.</div>
 </main>
 <div class="bar"><button id="pdf">تصدير كشف PDF</button></div>
 <script>
@@ -71,6 +74,7 @@ function render(rows){
     it.appendChild(el('div','md',[r.model,r.os].filter(Boolean).join(' · ')));
     if(r.browser)it.appendChild(el('div','sub',r.browser+(r.screen?' · '+r.screen:'')));
     it.appendChild(el('div','sub',[r.ip,[r.ipCity,r.country].filter(Boolean).join('، ')].filter(Boolean).join(' · ')+' (تقريبي)'));
+    if(r.ua)it.appendChild(el('div','ua',r.ua));
     const b=el('button','del','✕');
     b.addEventListener('click',async()=>{
       if(!confirm('تحذف الزيارة دي؟'))return;
