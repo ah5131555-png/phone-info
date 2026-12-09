@@ -44,6 +44,8 @@ h1{font-size:23px;margin:0;font-weight:700;letter-spacing:-.01em}
 .gate h2{font-size:19px;margin:0 0 8px}
 .gate p{color:var(--mut);font-size:13.5px;margin:0 0 20px;line-height:1.8}
 .gate button{width:100%;padding:15px;border-radius:14px;border:1px solid rgba(211,174,114,.45);background:linear-gradient(180deg,rgba(211,174,114,.2),rgba(211,174,114,.07));color:#f0d9b4;font:600 15px/1 inherit;font-family:inherit}
+.gate .or{color:#6d6860;font-size:12px;margin:14px 0}
+.gate input{width:100%;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--ink);font:inherit;margin:0 0 12px;text-align:center;direction:ltr}
 .gate .who{color:#7d786f;font-size:11.5px;margin-top:16px}
 </style>
 
@@ -62,14 +64,17 @@ h1{font-size:23px;margin:0;font-weight:700;letter-spacing:-.01em}
 <div class="gate" id="gate" hidden>
   <div class="box">
     <h2>الزيارات</h2>
-    <p>الصفحة دي لصاحب اللينك بس. سجّل دخول بجوجل عشان تشوف الزيارات.</p>
-    <button id="gi">تسجيل الدخول بجوجل</button>
+    <p>الصفحة دي لصاحب اللينك بس. اكتب إيميلك وهنبعتلك لينك دخول على بريدك.</p>
+    <button id="g2">تسجيل الدخول بجوجل</button>
+    <div class="or">أو</div>
+    <input id="em" type="email" inputmode="email" autocomplete="email" placeholder="الإيميل">
+    <button id="gi">ابعتلي لينك الدخول</button>
     <div class="who" id="who"></div>
   </div>
 </div>
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,setPersistence,browserLocalPersistence}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,setPersistence,browserLocalPersistence,isSignInWithEmailLink,sendSignInLinkToEmail,signInWithEmailLink}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import{getDatabase,ref,onValue,set,remove,get,onDisconnect}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 const CFG={apiKey:"AIzaSyC73gCa1U-8Y9Z2Y_Q2qYmeBl4D2WyOgRQ",authDomain:"phone-info-fe077.firebaseapp.com",databaseURL:"https://phone-info-fe077-default-rtdb.europe-west1.firebasedatabase.app",projectId:"phone-info-fe077",storageBucket:"phone-info-fe077.firebasestorage.app",messagingSenderId:"349487529571",appId:"1:349487529571:web:410e04090083a8ded34256"};
 const ALLOW='ah5131555@gmail.com';
@@ -290,13 +295,31 @@ function showGate(msg){
   list.appendChild(el('div','empty','بنجهّز…'));
   setDot('#6d6860');
 }
-gi.addEventListener('click',async()=>{
-  gi.disabled=true;
-  gi.textContent='بنفتح صفحة جوجل…';
+const g2=document.getElementById('g2');
+g2.addEventListener('click',async()=>{
+  g2.disabled=true;g2.textContent='بنفتح صفحة جوجل…';
   try{await setPersistence(auth,browserLocalPersistence);}catch(e){}
   try{await signInWithRedirect(auth,new GoogleAuthProvider());}
-  catch(e){gi.disabled=false;gi.textContent='تسجيل الدخول بجوجل';}
+  catch(e){g2.disabled=false;g2.textContent='تسجيل الدخول بجوجل';}
 });
+gi.addEventListener('click',async()=>{
+  const em=((document.getElementById('em')||{}).value||'').trim().toLowerCase();
+  if(em!==ALLOW){who.textContent='الإيميل ده مش بتاع صاحب اللينك.';return;}
+  gi.disabled=true;gi.textContent='بنبعت…';
+  try{
+    await setPersistence(auth,browserLocalPersistence);
+    await sendSignInLinkToEmail(auth,em,{url:location.origin+location.pathname+'?v=4',handleCodeInApp:true});
+    try{localStorage.setItem('emForSignIn',em);}catch(e){}
+    who.textContent='بعتنا لينك على '+em+'. افتحه من نفس المتصفح وهتدخل لوحدك.';
+  }catch(e){who.textContent='مش قادر أبعت اللينك دلوقتي. جرب تاني.';}
+  gi.disabled=false;gi.textContent='ابعتلي لينك الدخول';
+});
+if(isSignInWithEmailLink(auth,location.href)){
+  let em='';
+  try{em=localStorage.getItem('emForSignIn')||'';}catch(e){}
+  if(!em)em=ALLOW;
+  signInWithEmailLink(auth,em,location.href).catch(()=>{});
+}
 getRedirectResult(auth).catch(()=>{});
 onAuthStateChanged(auth,u=>{
   if(u&&String(u.email||'').toLowerCase()===ALLOW){startApp(u);}
