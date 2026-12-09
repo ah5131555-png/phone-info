@@ -111,7 +111,9 @@ function render(rows){
   if(!rows.length){
     cards.forEach(n=>n.remove());
     cards.clear();
-    if(!list.querySelector('.empty')){list.textContent='';list.appendChild(el('div','empty','لسه محدش فتح اللينك.'));}
+    let e=list.querySelector('.empty');
+    if(!e){list.textContent='';e=el('div','empty');list.appendChild(e);}
+    if(e.textContent!=='لسه محدش فتح اللينك.')e.textContent='لسه محدش فتح اللينك.';
     return;
   }
   const emp=list.querySelector('.empty');
@@ -168,7 +170,7 @@ async function load(){
     if(j.rev)lastRev=j.rev;
     setDot('#7fd39a');
     render(j.rows||[]);
-    saveCache(j.rows||[],j.rev);
+    if((j.rows||[]).length||j.total===0)saveCache(j.rows||[],j.rev);
   }catch(e){
     setDot('#d98b8b');
     if(!list.children.length)list.appendChild(el('div','bad','مش قادر أوصل للبيانات دلوقتي. هحاول تاني لوحده.'));
