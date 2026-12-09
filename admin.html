@@ -27,6 +27,8 @@ h1{font-size:23px;margin:0;font-weight:700;letter-spacing:-.01em}
 .md{font-size:14px;margin:4px 0 0;color:#ded9d0}
 .sub{font-size:12.5px;color:var(--mut);margin:2px 0 0;unicode-bidi:plaintext}
 .del{position:absolute;top:10px;left:10px;width:30px;height:30px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#a09a92;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center}
+.undo{position:fixed;left:14px;right:14px;bottom:74px;display:flex;justify-content:center;z-index:5}
+.undo button{background:rgba(127,211,154,.14);border:1px solid rgba(127,211,154,.4);color:#bfeccb;border-radius:14px;padding:11px 18px;font-size:14px;font-family:inherit}
 .del:active{background:rgba(230,110,110,.16);color:#f0b3b3;border-color:rgba(230,110,110,.4)}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:2;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,8,10,0),rgba(8,8,10,.92) 38%)}
 .bar button{width:100%;max-width:520px;display:block;margin:0 auto;padding:16px;border-radius:16px;border:1px solid rgba(211,174,114,.45);background:linear-gradient(180deg,rgba(211,174,114,.2),rgba(211,174,114,.07));color:#f0d9b4;font:600 15.5px/1 inherit;font-family:inherit;letter-spacing:.02em}
@@ -47,11 +49,12 @@ h1{font-size:23px;margin:0;font-weight:700;letter-spacing:-.01em}
   <div id="list"><div class="empty">بنجهّز…</div></div>
   <div class="note">موديل الآيفون الدقيق مش متاح لأي صفحة ويب، بنعرض المقاس والنظام بس.</div>
 </main>
+<div class="undo" id="undo" hidden><button id="ub">تراجع عن آخر حذف</button></div>
 <div class="bar"><button id="pdf">تصدير كشف PDF</button></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbySX2anG5hq1Zl1acgrdMpEXe4exoJHvpQRSk4-9ZA5j1E28RuP4_XBWlxXsUG_dMdb/exec';
 const KEY=(location.hash.match(/k=([a-z0-9]+)/i)||[])[1]||'';
-const list=document.getElementById('list'),countEl=document.getElementById('count'),dot=document.getElementById('dot'),pdfBtn=document.getElementById('pdf');
+const list=document.getElementById('list'),countEl=document.getElementById('count'),dot=document.getElementById('dot'),pdfBtn=document.getElementById('pdf'),undoBox=document.getElementById('undo'),ub=document.getElementById('ub');
 if(!KEY){
   list.innerHTML='';
   const d=document.createElement('div');
@@ -61,35 +64,71 @@ if(!KEY){
   pdfBtn.disabled=true;
 }
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+const cards=new Map();
+function sig(r){return [r.name,r.model,r.os,r.browser,r.screen,r.ip,r.ipCity,r.country,r.time,r.date,r.id,r.ua].join('|');}
+function makeCard(){
+  const it=el('div','it');
+  const top=el('div','top');
+  const nm=el('span','nm'),tm=el('span','tm');
+  top.appendChild(nm);top.appendChild(tm);
+  const md=el('div','md'),sub=el('div','sub'),ipd=el('div','sub'),ua=el('div','ua');
+  const b=el('button','del','✕');
+  b.addEventListener('click',()=>delRow(it.dataset.id));
+  it.appendChild(top);it.appendChild(md);it.appendChild(sub);it.appendChild(ipd);it.appendChild(ua);it.appendChild(b);
+  it._nm=nm;it._tm=tm;it._md=md;it._sub=sub;it._ip=ipd;it._ua=ua;it._sig='';
+  return it;
+}
+function fill(it,r){
+  const s=sig(r);
+  if(it._sig===s)return;
+  it._sig=s;
+  it.dataset.id=r.id||'';
+  it._nm.textContent=r.name&&r.name!=='—'?r.name:'من غير اسم';
+  it._tm.textContent=(r.date||'')+' · '+(r.time||'');
+  it._md.textContent=[r.model,r.os].filter(Boolean).join(' · ');
+  it._sub.textContent=r.browser?(r.browser+(r.screen?' · '+r.screen:'')):'';
+  it._ip.textContent=[r.ip,[r.ipCity,r.country].filter(Boolean).join('، ')].filter(Boolean).join(' · ')+' (تقريبي)';
+  it._ua.textContent=r.ua||'';
+  it._ua.style.display=r.ua?'':'none';
+}
 function render(rows){
-  list.textContent='';
   countEl.textContent=rows.length+' زيارة';
-  if(!rows.length){list.appendChild(el('div','empty','لسه محدش فتح اللينك.'));return;}
+  if(!rows.length){
+    cards.forEach(n=>n.remove());
+    cards.clear();
+    if(!list.querySelector('.empty')){list.textContent='';list.appendChild(el('div','empty','لسه محدش فتح اللينك.'));}
+    return;
+  }
+  const emp=list.querySelector('.empty');
+  if(emp)emp.remove();
+  const seen=new Set();
+  let ref=list.firstChild;
   rows.forEach(r=>{
-    const it=el('div','it');
-    const top=el('div','top');
-    top.appendChild(el('span','nm',r.name&&r.name!=='—'?r.name:'من غير اسم'));
-    top.appendChild(el('span','tm',(r.date||'')+' · '+(r.time||'')));
-    it.appendChild(top);
-    it.appendChild(el('div','md',[r.model,r.os].filter(Boolean).join(' · ')));
-    if(r.browser)it.appendChild(el('div','sub',r.browser+(r.screen?' · '+r.screen:'')));
-    it.appendChild(el('div','sub',[r.ip,[r.ipCity,r.country].filter(Boolean).join('، ')].filter(Boolean).join(' · ')+' (تقريبي)'));
-    if(r.ua)it.appendChild(el('div','ua',r.ua));
-    const b=el('button','del','✕');
-    b.addEventListener('click',async()=>{
-      if(!confirm('تحذف الزيارة دي؟'))return;
-      try{await fetch(API+'?k='+KEY+'&action=del&row='+r.row);}catch(e){}
-      load();
-    });
-    it.appendChild(b);
-    list.appendChild(it);
+    const key=r.id||('r'+r.row);
+    seen.add(key);
+    let it=cards.get(key);
+    if(!it){it=makeCard();cards.set(key,it);}
+    fill(it,r);
+    if(it===ref)ref=ref.nextSibling;
+    else list.insertBefore(it,ref||null);
   });
+  cards.forEach((n,k)=>{if(!seen.has(k)){n.remove();cards.delete(k);}});
+}
+async function delRow(id){
+  if(!id){alert('الزيارة دي مش معاها معرّف، مش هينفع تحذفها من هنا.');return;}
+  if(!confirm('تحذف الزيارة دي؟'))return;
+  try{
+    const j=await (await fetch(API+'?k='+KEY+'&action=del&id='+encodeURIComponent(id)+'&t='+Date.now())).json();
+    if(!j.ok)alert(j.error==='not-found'?'مش لاقي الزيارة دي دلوقتي. اعمل تحديث وجرب تاني.':'مش عارف أحذف دلوقتي.');
+    else{if(j.rev)lastRev=j.rev;render(j.rows||[]);undoBox.hidden=false;}
+  }catch(e){alert('مش قادر أوصل للسيرفر.');}
 }
 async function load(){
   try{
     const r=await fetch(API+'?k='+KEY+'&action=list&t='+Date.now());
     const j=await r.json();
     if(!j.ok)throw new Error('bad');
+    if(j.rev)lastRev=j.rev;
     dot.style.background='#7fd39a';
     render(j.rows||[]);
   }catch(e){
@@ -118,9 +157,30 @@ pdfBtn.addEventListener('click',async()=>{
   pdfBtn.textContent='مش قادر أطلع الكشف، جرب تاني';
   setTimeout(()=>{pdfBtn.textContent=t;pdfBtn.disabled=false;},2200);
 });
+ub.addEventListener('click',async()=>{
+  ub.disabled=true;
+  try{
+    const j=await (await fetch(API+'?k='+KEY+'&action=undo&t='+Date.now())).json();
+    if(j.ok){undoBox.hidden=true;if(j.rev)lastRev=j.rev;render(j.rows||[]);}
+    else alert('مفيش زيارة محذوفة ترجع.');
+  }catch(e){alert('مش قادر أوصل للسيرفر.');}
+  ub.disabled=false;
+  load();
+});
+let lastRev='',timer=null;
+async function tick(){
+  if(document.hidden)return;
+  try{
+    const j=await (await fetch(API+'?k='+KEY+'&action=rev&t='+Date.now())).json();
+    dot.style.background='#7fd39a';
+    if(j.ok&&j.rev!==lastRev){lastRev=j.rev;await load();}
+  }catch(e){dot.style.background='#d98b8b';}
+}
+function start(){if(!timer)timer=setInterval(tick,1000);}
+function stop(){if(timer){clearInterval(timer);timer=null;}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else{tick();start();}});
 load();
-setInterval(load,8000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
+if(!document.hidden)start();
 </script>
 </body>
 </html>
