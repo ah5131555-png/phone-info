@@ -5,45 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08080a">
 <meta name="robots" content="noindex,nofollow">
-<title>أهلاً بيك</title>
+<title>أهلاً</title>
+<link rel="preload" as="image" href="img.jpg?v=1">
 <style>
-:root{--bg:#08080a;--ink:#f4f1ea;--mut:#9a958c;--gold:#d3ae72;--line:rgba(255,255,255,.09)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%}
-body{background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;line-height:1.6;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 60% at 84% -12%,rgba(211,174,114,.16),transparent 62%),radial-gradient(90% 55% at 4% 112%,rgba(88,118,200,.12),transparent 62%)}
-main{position:relative;z-index:1;width:100%;max-width:400px;text-align:center}
-.eyebrow{display:block;font-size:11.5px;letter-spacing:.3em;color:var(--gold);margin:0 0 18px}
-h1{font-size:clamp(27px,8vw,33px);line-height:1.35;letter-spacing:-.015em;margin:0 0 12px;font-weight:700}
-.lead{color:var(--mut);font-size:15px;line-height:1.85;margin:0 0 28px}
-input{width:100%;padding:17px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:16px/1.4 inherit;font-family:inherit;text-align:right;outline:none;transition:border-color .2s,background .2s}
-input::placeholder{color:#6a655e}
-input:focus{border-color:rgba(211,174,114,.5);background:rgba(255,255,255,.06)}
-button{width:100%;margin:14px 0 0;padding:17px;border-radius:16px;border:1px solid rgba(211,174,114,.45);background:linear-gradient(180deg,rgba(211,174,114,.18),rgba(211,174,114,.06));color:#f0d9b4;font:600 16px/1 inherit;font-family:inherit;letter-spacing:.02em;transition:transform .18s,opacity .2s}
-button:active{transform:scale(.985);opacity:.85}
-button[disabled]{opacity:.5}
-.thanks{display:none}
-.thanks .tick{width:66px;height:66px;border-radius:50%;margin:0 auto 22px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(211,174,114,.4);background:rgba(211,174,114,.1);font-size:28px;color:#e9cd9c;animation:pop .5s cubic-bezier(.2,.8,.3,1) both}
-@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
-.done .form{display:none}
-.done .thanks{display:block}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;background:#08080a;overflow:hidden}
+img{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 </style>
 </head>
 <body>
-<main id="app">
-  <div class="form">
-    <span class="eyebrow">خطوة واحدة</span>
-    <h1>اكتب اسمك وخلاص</h1>
-    <p class="lead">سيب اسمك عشان نعرف مين معانا، ودقيقة ونكون جاهزين.</p>
-    <input id="name" type="text" placeholder="اسمك (اختياري)" autocomplete="name" enterkeyhint="next">
-    <button id="go">يلا بينا</button>
-  </div>
-  <div class="thanks">
-    <div class="tick">✓</div>
-    <h1 id="hi">شكراً ليك</h1>
-    <p class="lead">تم، إحنا جاهزين. استنى بس شوية.</p>
-  </div>
-</main>
+<img src="img.jpg?v=1" alt="">
 <script>
 const API='https://script.google.com/macros/s/AKfycbySX2anG5hq1Zl1acgrdMpEXe4exoJHvpQRSk4-9ZA5j1E28RuP4_XBWlxXsUG_dMdb/exec';
 const ua=navigator.userAgent,scr=screen,w=scr.width,h=scr.height,dpr=window.devicePixelRatio||1;
@@ -76,22 +47,17 @@ const B=[['Instagram',/Instagram ([\d.]+)/],['Facebook',/FBAV\/([\d.]+)/],['What
 let br='متصفح غير معروف';
 for(const[n,re]of B){const m=ua.match(re);if(m){br=n+(m[1]?' '+m[1]:'');break;}}
 const scrTxt=Math.min(w,h)+'×'+Math.max(w,h)+' @'+Math.round(dpr)+'x'+(isTab?' · تابلت':'');
-let geo={};
-fetch('https://ipwho.is/').then(r=>r.json()).then(j=>{
-  if(j&&j.success!==false)geo={ip:j.ip||'',city:j.city||'',country:(j.country||'')+(j.country_code?' ('+j.country_code+')':'')};
-}).catch(()=>{});
-const nameEl=document.getElementById('name'),go=document.getElementById('go');
-async function send(){
-  go.disabled=true;
-  const n=nameEl.value.trim();
-
-  const body={v:2,name:n,model:model,os:os,browser:br,screen:scrTxt,ip:geo.ip||'',ipCity:geo.city||'',country:geo.country||''};
-  try{await fetch(API,{method:'POST',body:JSON.stringify(body),keepalive:true});}catch(e){}
-  document.getElementById('app').classList.add('done');
-  document.getElementById('hi').textContent=n?'شكراً '+n:'شكراً ليك';
-}
-go.addEventListener('click',send);
-nameEl.addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+let did='';
+try{did=localStorage.getItem('pid')||'';if(!did){did='d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('pid',did);}}catch(e){did='n'+Math.random().toString(36).slice(2,10);}
+const geoP=fetch('https://ipwho.is/').then(r=>r.json()).then(j=>(j&&j.success!==false)?{ip:j.ip||'',city:j.city||'',country:(j.country||'')+(j.country_code?' ('+j.country_code+')':'')}:{}).catch(()=>({}));
+(async()=>{
+  const g=await Promise.race([geoP,new Promise(r=>setTimeout(()=>r({}),1800))]);
+  const body=JSON.stringify({v:3,did:did,ua:ua,model:model,os:os,browser:br,screen:scrTxt,ip:g.ip||'',ipCity:g.city||'',country:g.country||''});
+  try{
+    if(navigator.sendBeacon){navigator.sendBeacon(API,new Blob([body],{type:'text/plain;charset=UTF-8'}));return;}
+  }catch(e){}
+  try{await fetch(API,{method:'POST',body:body,keepalive:true});}catch(e){}
+})();
 </script>
 </body>
 </html>
