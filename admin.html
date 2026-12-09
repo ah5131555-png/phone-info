@@ -315,6 +315,28 @@ async function exportPdf(){
     setTimeout(()=>{pdfBtn.textContent=lbl;pdfBtn.disabled=false;},2200);
   }
 }
+function startApp(u){
+  gate.hidden=true;
+  who.textContent='';
+  const c=readCache();
+  if(c)render(c.map(o=>Object.assign({key:o.key||o.id},o)));
+  if(unsub)unsub();
+  unsub=onValue(ref(db,'visits'),s=>{
+    const rs=snapRows(s.val());
+    if(!ready){ready=true;}
+    render(rs);
+    if(rs.length)saveCache(rs);
+    setDot('#7fd39a');
+  },()=>{setDot('#d98b8b');if(!list.children.length)list.appendChild(el('div','bad','مش قادر أوصل للبيانات. الحساب ده مش مسموح له بالقراءة.'));});
+}
+function showGate(msg){
+  gate.hidden=false;
+  who.textContent=msg||'';
+  setCount('—');
+  list.textContent='';
+  list.appendChild(el('div','empty','بنجهّز…'));
+  setDot('#6d6860');
+}
 const g2=document.getElementById('g2');
 g2.addEventListener('click',async()=>{
   g2.disabled=true;g2.textContent='بنفتح صفحة جوجل…';
@@ -350,12 +372,12 @@ onAuthStateChanged(auth,u=>{
     showGate('');
   }
 });
+pdfBtn.addEventListener('click',exportPdf);
+ub.addEventListener('click',undo);
 if(KEY){
   showGate('بندخلك…');
   signInWithEmailAndPassword(auth,ADMIN,'pi_'+KEY).catch(()=>{showGate('اللينك ناقص أو مش مظبوط. جرّب تفتحه تاني من نفس اللينك اللي جالك.');});
 }
-pdfBtn.addEventListener('click',exportPdf);
-ub.addEventListener('click',undo);
 </script>
 </body>
 </html>
