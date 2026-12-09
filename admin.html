@@ -70,6 +70,7 @@ function render(rows){
     it.appendChild(top);
     it.appendChild(el('div','md',[r.model,r.os].filter(Boolean).join(' · ')));
     if(r.browser)it.appendChild(el('div','sub',r.browser+(r.screen?' · '+r.screen:'')));
+    it.appendChild(el('div','sub',[r.ip,[r.ipCity,r.country].filter(Boolean).join('، ')].filter(Boolean).join(' · ')+' (تقريبي)'));
     const b=el('button','del','✕');
     b.addEventListener('click',async()=>{
       if(!confirm('تحذف الزيارة دي؟'))return;
