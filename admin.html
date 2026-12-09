@@ -207,17 +207,54 @@ function cut(ctx,text,w){
   while(t.length>1&&ctx.measureText(t+'…').width>w)t=t.slice(0,-1);
   return t+'…';
 }
+function jpegBytes(url){
+  const b=atob(url.slice(url.indexOf(',')+1));
+  const u=new Uint8Array(b.length);
+  for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  return u;
+}
+function buildPdf(pages,pw,ph){
+  const enc=new TextEncoder();
+  const chunks=[];let len=0;
+  const push=x=>{const b=typeof x==='string'?enc.encode(x):x;chunks.push(b);len+=b.length;};
+  const offsets=[];
+  push('%PDF-1.4\n');
+  const n=pages.length;
+  const pageIds=[],imgIds=[],cntIds=[];
+  let id=3;
+  for(let i=0;i<n;i++){pageIds.push(id++);imgIds.push(id++);cntIds.push(id++);}
+  const startObj=num=>{offsets[num]=len;push(num+' 0 obj\n');};
+  startObj(1);push('<</Type/Catalog/Pages 2 0 R>>\nendobj\n');
+  startObj(2);push('<</Type/Pages/Kids['+pageIds.map(p=>p+' 0 R').join(' ')+']/Count '+n+'>>\nendobj\n');
+  pages.forEach((pg,i)=>{
+    startObj(pageIds[i]);
+    push('<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+pw+' '+ph+']/Resources<</XObject<</Im0 '+imgIds[i]+' 0 R>>>>/Contents '+cntIds[i]+' 0 R>>\nendobj\n');
+    startObj(imgIds[i]);
+    push('<</Type/XObject/Subtype/Image/Width '+pg.w+'/Height '+pg.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+pg.jpeg.length+'>>\nstream\n');
+    push(pg.jpeg);push('\nendstream\nendobj\n');
+    const content='q '+pw+' 0 0 '+ph+' 0 0 cm /Im0 Do Q\n';
+    startObj(cntIds[i]);
+    push('<</Length '+content.length+'>>\nstream\n'+content+'endstream\nendobj\n');
+  });
+  const xrefPos=len;
+  let x='xref\n0 '+(id)+'\n0000000000 65535 f \n';
+  for(let k=1;k<id;k++)x+=String(offsets[k]||0).padStart(10,'0')+' 00000 n \n';
+  push(x);
+  push('trailer\n<</Size '+id+'/Root 1 0 R>>\nstartxref\n'+xrefPos+'\n%%EOF\n');
+  const out=new Uint8Array(len);
+  let o=0;
+  for(const c of chunks){out.set(c,o);o+=c.length;}
+  return out;
+}
 async function exportPdf(){
   pdfBtn.disabled=true;
   const lbl=pdfBtn.textContent;
   pdfBtn.textContent='بنجهّز الكشف…';
   try{
-    const mod=await import('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-    const jsPDF=mod.jsPDF||(mod.default&&mod.default.jsPDF);
     const W=1600,pad=40,headH=150,rowH=96,footH=60;
-    const H=headH+rowH*(rows.length+1)+footH;
+    const H=Math.max(headH+rowH*(rows.length+1)+footH,420);
     const c=document.createElement('canvas');
-    c.width=W;c.height=Math.max(H,400);
+    c.width=W;c.height=H;
     const x=c.getContext('2d');
     x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);
     const st=cairoNow();
@@ -252,50 +289,31 @@ async function exportPdf(){
       x.strokeStyle='#e6e6e6';x.lineWidth=1;x.beginPath();x.moveTo(pad,y+22);x.lineTo(W-pad,y+22);x.stroke();
       y+=rowH;
     });
-    const img=c.toDataURL('image/jpeg',0.94);
-    const pdf=new jsPDF({orientation:'landscape',unit:'pt',format:'a4'});
-    const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight();
-    const iw=pw-28,scale=iw/W,sliceH=Math.floor((ph-28)/scale);
-    let sy=0,first=true;
-    while(sy<c.height){
+    const pw=842,ph=595,iw=pw-28,scale=iw/W;
+    const sliceH=Math.max(1,Math.floor((ph-28)/scale));
+    const pages=[];
+    for(let sy=0;sy<c.height;sy+=sliceH){
       const h=Math.min(sliceH,c.height-sy);
       const sc=document.createElement('canvas');
       sc.width=W;sc.height=h;
-      const sx=sc.getContext('2d');
-      sx.drawImage(c,0,sy,W,h,0,0,W,h);
-      if(!first)pdf.addPage();
-      pdf.addImage(sc.toDataURL('image/jpeg',0.94),'JPEG',14,14,iw,h*scale);
-      first=false;sy+=h;
+      sc.getContext('2d').drawImage(c,0,sy,W,h,0,0,W,h);
+      pages.push({w:W,h:h,jpeg:jpegBytes(sc.toDataURL('image/jpeg',0.92))});
     }
-    pdf.save('كشف-الزيارات.pdf');
+    const bytes=buildPdf(pages,pw,ph);
+    const blob=new Blob([bytes],{type:'application/pdf'});
+    window.__pdfBlob=blob;
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download='كشف-الزيارات.pdf';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),8000);
     pdfBtn.textContent='تم ✓';
     setTimeout(()=>{pdfBtn.textContent=lbl;pdfBtn.disabled=false;},1800);
   }catch(e){
+    window.__pdfErr=String(e&&e.message||e);
     pdfBtn.textContent='مش قادر أطلع الكشف، جرب تاني';
     setTimeout(()=>{pdfBtn.textContent=lbl;pdfBtn.disabled=false;},2200);
   }
-}
-function startApp(u){
-  gate.hidden=true;
-  who.textContent='';
-  const c=readCache();
-  if(c)render(c.map(o=>Object.assign({key:o.key||o.id},o)));
-  if(unsub)unsub();
-  unsub=onValue(ref(db,'visits'),s=>{
-    const rs=snapRows(s.val());
-    if(!ready){ready=true;}
-    render(rs);
-    if(rs.length)saveCache(rs);
-    setDot('#7fd39a');
-  },()=>{setDot('#d98b8b');if(!list.children.length)list.appendChild(el('div','bad','مش قادر أوصل للبيانات. الحساب ده مش مسموح له بالقراءة.'));});
-}
-function showGate(msg){
-  gate.hidden=false;
-  who.textContent=msg||'';
-  setCount('—');
-  list.textContent='';
-  list.appendChild(el('div','empty','بنجهّز…'));
-  setDot('#6d6860');
 }
 const g2=document.getElementById('g2');
 g2.addEventListener('click',async()=>{
