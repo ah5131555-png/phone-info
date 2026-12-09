@@ -91,8 +91,10 @@ function fill(it,r){
   it._ua.textContent=r.ua||'';
   it._ua.style.display=r.ua?'':'none';
 }
+function setDot(c){if(dot._c!==c){dot._c=c;dot.style.background=c;}}
+function setCount(t){if(countEl.textContent!==t)countEl.textContent=t;}
 function render(rows){
-  countEl.textContent=rows.length+' زيارة';
+  setCount(rows.length+' زيارة');
   if(!rows.length){
     cards.forEach(n=>n.remove());
     cards.clear();
@@ -129,10 +131,10 @@ async function load(){
     const j=await r.json();
     if(!j.ok)throw new Error('bad');
     if(j.rev)lastRev=j.rev;
-    dot.style.background='#7fd39a';
+    setDot('#7fd39a');
     render(j.rows||[]);
   }catch(e){
-    dot.style.background='#d98b8b';
+    setDot('#d98b8b');
     if(!list.children.length)list.appendChild(el('div','bad','مش قادر أوصل للبيانات دلوقتي. هحاول تاني لوحده.'));
   }
 }
@@ -172,9 +174,9 @@ async function tick(){
   if(document.hidden)return;
   try{
     const j=await (await fetch(API+'?k='+KEY+'&action=rev&t='+Date.now())).json();
-    dot.style.background='#7fd39a';
+    setDot('#7fd39a');
     if(j.ok&&j.rev!==lastRev){lastRev=j.rev;await load();}
-  }catch(e){dot.style.background='#d98b8b';}
+  }catch(e){setDot('#d98b8b');}
 }
 function start(){if(!timer)timer=setInterval(tick,1000);}
 function stop(){if(timer){clearInterval(timer);timer=null;}}
