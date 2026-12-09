@@ -60,7 +60,7 @@ const sdkP=(async()=>{
     import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
     import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
     import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js')]);
-  const app=a.initializeApp(CFG);
+  const app=a.initializeApp(CFG,'visit');
   const auth=b.getAuth(app);
   const db=c.getDatabase(app);
   return{auth,db,signInAnonymously:b.signInAnonymously,ref:c.ref,set:c.set};
