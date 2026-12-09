@@ -292,12 +292,10 @@ function showGate(msg){
 }
 gi.addEventListener('click',async()=>{
   gi.disabled=true;
+  gi.textContent='بنفتح صفحة جوجل…';
   try{await setPersistence(auth,browserLocalPersistence);}catch(e){}
-  try{await signInWithPopup(auth,new GoogleAuthProvider());}
-  catch(e){
-    if(e&&/popup-blocked|popup-closed-by-user|cancelled-popup-request/.test(e.code||'')){try{await signInWithRedirect(auth,new GoogleAuthProvider());}catch(x){}}
-  }
-  gi.disabled=false;
+  try{await signInWithRedirect(auth,new GoogleAuthProvider());}
+  catch(e){gi.disabled=false;gi.textContent='تسجيل الدخول بجوجل';}
 });
 getRedirectResult(auth).catch(()=>{});
 onAuthStateChanged(auth,u=>{
