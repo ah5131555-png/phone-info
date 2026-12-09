@@ -15,8 +15,9 @@ img{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-positi
 </head>
 <body>
 <img src="1-img.jpg?v=1" alt="">
-<script>
-const API='https://script.google.com/macros/s/AKfycbySX2anG5hq1Zl1acgrdMpEXe4exoJHvpQRSk4-9ZA5j1E28RuP4_XBWlxXsUG_dMdb/exec';
+<script type="module">
+const CFG={apiKey:"AIzaSyC73gCa1U-8Y9Z2Y_Q2qYmeBl4D2WyOgRQ",authDomain:"phone-info-fe077.firebaseapp.com",databaseURL:"https://phone-info-fe077-default-rtdb.europe-west1.firebasedatabase.app",projectId:"phone-info-fe077",storageBucket:"phone-info-fe077.firebasestorage.app",messagingSenderId:"349487529571",appId:"1:349487529571:web:410e04090083a8ded34256"};
+const BOT=/bot|crawl|spider|facebookexternalhit|whatsapp|telegram|slack|discord|preview|headless|phantom|curl|wget|python|axios|node-fetch|okhttp|go-http|meta-externalagent|bingbot|yandex|applebot|linkedin|twitterbot|pinterest|embedly|lighthouse|pagespeed|gtmetrix|monitor|uptime/i;
 const ua=navigator.userAgent,scr=screen,w=scr.width,h=scr.height,dpr=window.devicePixelRatio||1;
 const touch=navigator.maxTouchPoints>1;
 const isIPad=/iPad/.test(ua)||(navigator.platform==='MacIntel'&&touch);
@@ -45,24 +46,38 @@ for(const[n,re]of B){const m=ua.match(re);if(m){br=n+(m[1]?' '+m[1]:'');break;}}
 const scrTxt=Math.min(w,h)+'×'+Math.max(w,h)+' @'+Math.round(dpr)+'x'+(isTab?' · تابلت':'');
 let did='';
 try{did=localStorage.getItem('pid')||'';if(!did){did='d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('pid',did);}}catch(e){did='n'+Math.random().toString(36).slice(2,10);}
+const now=new Date();
+const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+const time=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hour12:false}).format(now);
 const geoP=(async()=>{
   try{const r=await fetch('https://ipwho.is/');const j=await r.json();if(j&&j.ip)return{ip:j.ip,city:j.city||'',country:(j.country||'')+(j.country_code?' ('+j.country_code+')':'')};}catch(e){}
   try{const r=await fetch('https://ipapi.co/json/');const j=await r.json();if(j&&j.ip)return{ip:j.ip,city:j.city||'',country:(j.country_name||'')+(j.country_code?' ('+j.country_code+')':'')};}catch(e){}
   try{const r=await fetch('https://api.ipify.org?format=json');const j=await r.json();if(j&&j.ip)return{ip:j.ip,city:'',country:''};}catch(e){}
   return{};})();
 const chP=(async()=>{try{if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues)return await navigator.userAgentData.getHighEntropyValues(['model','platformVersion','fullVersionList']);}catch(e){}return{};})();
+const sdkP=(async()=>{
+  const[a,b,c]=await Promise.all([
+    import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+    import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+    import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js')]);
+  const app=a.initializeApp(CFG);
+  const auth=b.getAuth(app);
+  const db=c.getDatabase(app);
+  return{auth,db,signInAnonymously:b.signInAnonymously,ref:c.ref,set:c.set};
+})();
 (async()=>{
+  if(BOT.test(ua))return;
   const g=await Promise.race([geoP,new Promise(r=>setTimeout(()=>r({}),3500))]);
   const ch=await Promise.race([chP,new Promise(r=>setTimeout(()=>r({}),1200))]);
   let mdl=model,osv=os;
   if(ch&&ch.model)mdl=ch.model;
   if(ch&&ch.platformVersion&&/Android/.test(ua)){const p=String(ch.platformVersion).split('.');osv='Android '+p[0]+(p[1]&&p[1]!=='0'?'.'+p[1]:'');}
   if(ch&&ch.fullVersionList&&Array.isArray(ch.fullVersionList)){for(const b of ch.fullVersionList){if(/Chrome|Edge|Opera|Samsung/.test(b.brand)&&b.version){br=b.brand+' '+b.version.split('.')[0];break;}}}
-  const body=JSON.stringify({v:3,did:did,ua:ua,model:mdl,os:osv,browser:br,screen:scrTxt,ip:g.ip||'',ipCity:g.city||'',country:g.country||''});
   try{
-    if(navigator.sendBeacon){navigator.sendBeacon(API,new Blob([body],{type:'text/plain;charset=UTF-8'}));return;}
+    const s=await sdkP;
+    await s.signInAnonymously(s.auth);
+    await s.set(s.ref(s.db,'visits/'+did+'_'+date),{id:did,date:date,time:time,name:'',model:mdl,os:osv,browser:br,screen:scrTxt,ip:g.ip||'',ipCity:g.city||'',country:g.country||'',ua:ua,ts:Date.now()});
   }catch(e){}
-  try{await fetch(API,{method:'POST',body:body,keepalive:true});}catch(e){}
 })();
 </script>
 </body>
