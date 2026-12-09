@@ -116,14 +116,27 @@ function render(rows){
   });
   cards.forEach((n,k)=>{if(!seen.has(k)){n.remove();cards.delete(k);}});
 }
+async function call(url){
+  let last=null;
+  for(let i=0;i<3;i++){
+    try{
+      const r=await fetch(url+'&t='+Date.now());
+      const txt=await r.text();
+      return JSON.parse(txt);
+    }catch(e){last=e;await new Promise(z=>setTimeout(z,600));}
+  }
+  throw last||new Error('net');
+}
 async function delRow(id){
-  if(!id){alert('الزيارة دي مش معاها معرّف، مش هينفع تحذفها من هنا.');return;}
+  if(!id){alert('الزيارة دي مش معاها معرّف. اعمل تحديث للصفحة وجرب تاني.');return;}
   if(!confirm('تحذف الزيارة دي؟'))return;
+  stop();
   try{
-    const j=await (await fetch(API+'?k='+KEY+'&action=del&id='+encodeURIComponent(id)+'&t='+Date.now())).json();
-    if(!j.ok)alert(j.error==='not-found'?'مش لاقي الزيارة دي دلوقتي. اعمل تحديث وجرب تاني.':'مش عارف أحذف دلوقتي.');
+    const j=await call(API+'?k='+KEY+'&action=del&id='+encodeURIComponent(id));
+    if(!j.ok)alert(j.error==='not-found'?'مش لاقي الزيارة دي دلوقتي. اعمل تحديث وجرب تاني.':'مش عارف أحذف دلوقتي، جرب تاني.');
     else{if(j.rev)lastRev=j.rev;render(j.rows||[]);undoBox.hidden=false;}
-  }catch(e){alert('مش قادر أوصل للسيرفر.');}
+  }catch(e){alert('مش قادر أوصل للسيرفر. جرب تاني بعد لحظة.');}
+  fastUntil=Date.now()+600000;loop();
 }
 async function load(){
   try{
@@ -161,19 +174,21 @@ pdfBtn.addEventListener('click',async()=>{
 });
 ub.addEventListener('click',async()=>{
   ub.disabled=true;
+  stop();
   try{
-    const j=await (await fetch(API+'?k='+KEY+'&action=undo&t='+Date.now())).json();
+    const j=await call(API+'?k='+KEY+'&action=undo');
     if(j.ok){undoBox.hidden=true;if(j.rev)lastRev=j.rev;render(j.rows||[]);}
     else alert('مفيش زيارة محذوفة ترجع.');
-  }catch(e){alert('مش قادر أوصل للسيرفر.');}
+  }catch(e){alert('مش قادر أوصل للسيرفر. جرب تاني بعد لحظة.');}
   ub.disabled=false;
-  load();
+  fastUntil=Date.now()+600000;loop();
 });
 let lastRev='',timer=null,fastUntil=Date.now()+600000;
 async function tick(){
   if(document.hidden)return;
   try{
     const j=await (await fetch(API+'?k='+KEY+'&action=rev&t='+Date.now())).json();
+    if(j.ok)fastUntil=Math.max(fastUntil,Date.now());
     setDot('#7fd39a');
     if(j.ok&&j.rev!==lastRev){lastRev=j.rev;await load();}
   }catch(e){setDot('#d98b8b');}
