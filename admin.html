@@ -86,7 +86,7 @@ window.__perf=P;window.__lastAdd=null;
 const CK='pi_list_v2';
 const list=document.getElementById('list'),countEl=document.getElementById('count'),dot=document.getElementById('dot'),pdfBtn=document.getElementById('pdf'),undoBox=document.getElementById('undo'),ub=document.getElementById('ub'),gate=document.getElementById('gate'),gi=document.getElementById('gi'),who=document.getElementById('who');
 const app=initializeApp(CFG),auth=getAuth(app),db=getDatabase(app);
-let rows=[],unsub=null,ready=false;
+let rows=[],unsub=null,ready=false,signing=false;
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 function saveCache(r){try{localStorage.setItem(CK,JSON.stringify({r:r,t:Date.now()}));}catch(e){}}
 function readCache(){try{const j=JSON.parse(localStorage.getItem(CK)||'null');return j&&j.r&&j.r.length?j.r:null;}catch(e){return null;}}
@@ -327,8 +327,9 @@ onAuthStateChanged(auth,u=>{
   const em=String((u&&u.email)||'').toLowerCase();
   if(u&&(em===ALLOW||em===ADMIN)){startApp(u);}
   else{
-    if(u)signOut(auth);
-    showGate(u?'الحساب ده مش مسموح له بالدخول.':'');
+    if(u){signOut(auth);showGate('الحساب ده مش مسموح له بالدخول.');return;}
+    if(KEY&&!signing){signing=true;signInWithEmailAndPassword(auth,ADMIN,'pi_'+KEY).then(()=>{signing=false;}).catch(()=>{signing=false;showGate('اللينك ناقص أو مش مظبوط.');});return;}
+    showGate('');
   }
 });
 if(KEY){
