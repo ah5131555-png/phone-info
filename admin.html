@@ -263,7 +263,7 @@ async function exportPdf(){
     x.font='700 44px Tahoma,Arial,sans-serif';
     x.fillText('كشف زوار اللينك',W-pad,64);
     x.font='400 25px Tahoma,Arial,sans-serif';x.fillStyle='#555555';
-    x.fillText('عدد الزيارات: '+rows.length+'     '+st.date+'  '+st.time,W-pad,110);
+    x.fillText('عدد الزيارات: '+rows.length+'     '+'⁦'+st.date+'  '+st.time+'⁩',W-pad,110);
     const cols=[{k:'name',w:230,ar:1,l:'الاسم'},{k:'model',w:250,ar:0,l:'الموديل'},{k:'os',w:180,ar:0,l:'النظام'},{k:'city',w:340,ar:0,l:'المدينة'},{k:'ip',w:240,ar:0,l:'IP'},{k:'when',w:280,ar:0,l:'الوقت'}];
     let y=184;
     x.fillStyle='#f2ead9';x.fillRect(pad,140,W-2*pad,62);
