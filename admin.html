@@ -64,6 +64,13 @@ if(!KEY){
   pdfBtn.disabled=true;
 }
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+const T0=performance.now();
+const P={first:null,tap:null,visit:null};
+window.__perf=P;
+const CK='pi_list_v1';
+let currentRows=[];
+function saveCache(rows,rev){try{localStorage.setItem(CK,JSON.stringify({r:rows,v:rev||'',t:Date.now()}));}catch(e){}}
+function readCache(){try{const j=JSON.parse(localStorage.getItem(CK)||'null');return j&&j.r&&j.r.length?j:null;}catch(e){return null;}}
 const cards=new Map();
 function sig(r){return [r.name,r.model,r.os,r.browser,r.screen,r.ip,r.ipCity,r.country,r.time,r.date,r.id,r.ua].join('|');}
 function makeCard(){
@@ -94,6 +101,12 @@ function fill(it,r){
 function setDot(c){if(dot._c!==c){dot._c=c;dot.style.background=c;}}
 function setCount(t){if(countEl.textContent!==t)countEl.textContent=t;}
 function render(rows){
+  if(P.first===null)P.first=performance.now()-T0;
+  const known=new Set(cards.keys());
+  if(known.size&&P.visit===null){
+    for(const r of rows){const k=r.id||('r'+r.row);if(!known.has(k)){P.visit=Date.now();break;}}
+  }
+  currentRows=rows;
   setCount(rows.length+' زيارة');
   if(!rows.length){
     cards.forEach(n=>n.remove());
@@ -130,12 +143,21 @@ async function call(url){
 async function delRow(id){
   if(!id){alert('الزيارة دي مش معاها معرّف. اعمل تحديث للصفحة وجرب تاني.');return;}
   if(!confirm('تحذف الزيارة دي؟'))return;
+  const snap=currentRows.slice();
+  const t0=performance.now();
+  const node=cards.get(id);
+  if(node){node.remove();cards.delete(id);}
+  currentRows=currentRows.filter(r=>r.id!==id);
+  setCount(currentRows.length+' زيارة');
+  undoBox.hidden=false;
+  P.tap=performance.now()-t0;
   stop();
+  let ok=false;
   try{
     const j=await call(API+'?k='+KEY+'&action=del&id='+encodeURIComponent(id));
-    if(!j.ok)alert(j.error==='not-found'?'مش لاقي الزيارة دي دلوقتي. اعمل تحديث وجرب تاني.':'مش عارف أحذف دلوقتي، جرب تاني.');
-    else{if(j.rev)lastRev=j.rev;render(j.rows||[]);undoBox.hidden=false;}
-  }catch(e){alert('مش قادر أوصل للسيرفر. جرب تاني بعد لحظة.');}
+    if(j.ok){ok=true;if(j.rev)lastRev=j.rev;render(j.rows||[]);}
+  }catch(e){}
+  if(!ok){render(snap);undoBox.hidden=true;alert('مش عارف أحذف دلوقتي، رجّعت الزيارة زي ما كانت. جرب تاني.');}
   fastUntil=Date.now()+600000;loop();
 }
 async function load(){
@@ -146,6 +168,7 @@ async function load(){
     if(j.rev)lastRev=j.rev;
     setDot('#7fd39a');
     render(j.rows||[]);
+    saveCache(j.rows||[],j.rev);
   }catch(e){
     setDot('#d98b8b');
     if(!list.children.length)list.appendChild(el('div','bad','مش قادر أوصل للبيانات دلوقتي. هحاول تاني لوحده.'));
@@ -203,6 +226,8 @@ function loop(){
 function stop(){clearTimeout(timer);timer=null;}
 document.addEventListener('pointerdown',()=>{fastUntil=Date.now()+600000;if(!timer&&!document.hidden)loop();},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else{fastUntil=Date.now()+600000;tick().then(loop);}});
+const c=readCache();
+if(c){lastRev=c.v||'';render(c.r);}
 load();
 if(!document.hidden)loop();
 </script>
