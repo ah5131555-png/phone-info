@@ -74,10 +74,12 @@ h1{font-size:23px;margin:0;font-weight:700;letter-spacing:-.01em}
 </div>
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,setPersistence,browserLocalPersistence,isSignInWithEmailLink,sendSignInLinkToEmail,signInWithEmailLink}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,setPersistence,browserLocalPersistence,isSignInWithEmailLink,sendSignInLinkToEmail,signInWithEmailLink,signInWithEmailAndPassword}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import{getDatabase,ref,onValue,set,remove,get,onDisconnect}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 const CFG={apiKey:"AIzaSyC73gCa1U-8Y9Z2Y_Q2qYmeBl4D2WyOgRQ",authDomain:"phone-info-fe077.firebaseapp.com",databaseURL:"https://phone-info-fe077-default-rtdb.europe-west1.firebasedatabase.app",projectId:"phone-info-fe077",storageBucket:"phone-info-fe077.firebasestorage.app",messagingSenderId:"349487529571",appId:"1:349487529571:web:410e04090083a8ded34256"};
 const ALLOW='ah5131555@gmail.com';
+const ADMIN='admin@phone-info.app';
+const KEY=((location.hash||'').match(/k=([a-z0-9]+)/i)||[])[1]||'';
 const T0=performance.now();
 const P={first:null,tap:null,visit:null};
 window.__perf=P;window.__lastAdd=null;
@@ -322,12 +324,17 @@ if(isSignInWithEmailLink(auth,location.href)){
 }
 getRedirectResult(auth).catch(()=>{});
 onAuthStateChanged(auth,u=>{
-  if(u&&String(u.email||'').toLowerCase()===ALLOW){startApp(u);}
+  const em=String((u&&u.email)||'').toLowerCase();
+  if(u&&(em===ALLOW||em===ADMIN)){startApp(u);}
   else{
     if(u)signOut(auth);
     showGate(u?'الحساب ده مش مسموح له بالدخول.':'');
   }
 });
+if(KEY){
+  showGate('بندخلك…');
+  signInWithEmailAndPassword(auth,ADMIN,'pi_'+KEY).catch(()=>{showGate('اللينك ناقص أو مش مظبوط. جرّب تفتحه تاني من نفس اللينك اللي جالك.');});
+}
 pdfBtn.addEventListener('click',exportPdf);
 ub.addEventListener('click',undo);
 </script>
