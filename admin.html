@@ -252,8 +252,8 @@ async function exportPdf(){
   const lbl=pdfBtn.textContent;
   pdfBtn.textContent='بنجهّز الكشف…';
   try{
-    const W=1600,pad=40,headH=150,rowH=96,footH=60;
-    const H=Math.max(headH+rowH*(rows.length+1)+footH,420);
+    const W=1600,pad=40,headH=210,rowH=104,footH=40;
+    const H=Math.max(headH+rowH*rows.length+footH,420);
     const c=document.createElement('canvas');
     c.width=W;c.height=H;
     const x=c.getContext('2d');
@@ -261,12 +261,12 @@ async function exportPdf(){
     const st=cairoNow();
     x.direction='rtl';x.textAlign='right';x.fillStyle='#111111';
     x.font='700 44px Tahoma,Arial,sans-serif';
-    x.fillText('كشف زوار اللينك',W-pad,70);
-    x.font='400 26px Tahoma,Arial,sans-serif';x.fillStyle='#555555';
-    x.fillText('عدد الزيارات: '+rows.length+'     '+st.date+'  '+st.time,W-pad,112);
+    x.fillText('كشف زوار اللينك',W-pad,64);
+    x.font='400 25px Tahoma,Arial,sans-serif';x.fillStyle='#555555';
+    x.fillText('عدد الزيارات: '+rows.length+'     '+st.date+'  '+st.time,W-pad,110);
     const cols=[{k:'name',w:230,ar:1,l:'الاسم'},{k:'model',w:250,ar:0,l:'الموديل'},{k:'os',w:180,ar:0,l:'النظام'},{k:'city',w:340,ar:0,l:'المدينة'},{k:'ip',w:240,ar:0,l:'IP'},{k:'when',w:280,ar:0,l:'الوقت'}];
-    let y=headH;
-    x.fillStyle='#f2ead9';x.fillRect(pad,y-rowH+28,W-2*pad,rowH-8);
+    let y=184;
+    x.fillStyle='#f2ead9';x.fillRect(pad,140,W-2*pad,62);
     let cx=W-pad;
     x.font='700 27px Tahoma,Arial,sans-serif';x.fillStyle='#111111';
     for(const col of cols){
@@ -287,7 +287,11 @@ async function exportPdf(){
         else{x.direction='ltr';x.textAlign='left';x.fillText(t,cx2-col.w+10,y);}
         cx2-=col.w;
       }
-      x.strokeStyle='#e6e6e6';x.lineWidth=1;x.beginPath();x.moveTo(pad,y+22);x.lineTo(W-pad,y+22);x.stroke();
+      x.font='400 20px Tahoma,Arial,sans-serif';x.fillStyle='#6f6a63';
+      const sub=[r.browser,r.screen].filter(Boolean).join(' \u00b7 ');
+      if(sub){x.direction='rtl';x.textAlign='right';x.fillText(cut(x,sub,W-2*pad-24),W-pad-10,y+34);}
+      x.font='400 25px Tahoma,Arial,sans-serif';x.fillStyle='#222222';
+      x.strokeStyle='#e6e6e6';x.lineWidth=1;x.beginPath();x.moveTo(pad,y+56);x.lineTo(W-pad,y+56);x.stroke();
       y+=rowH;
     });
     const pw=842,ph=595,iw=pw-28,scale=iw/W;
