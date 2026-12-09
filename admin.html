@@ -232,7 +232,8 @@ function buildPdf(pages,pw,ph){
     startObj(imgIds[i]);
     push('<</Type/XObject/Subtype/Image/Width '+pg.w+'/Height '+pg.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+pg.jpeg.length+'>>\nstream\n');
     push(pg.jpeg);push('\nendstream\nendobj\n');
-    const content='q '+pw+' 0 0 '+ph+' 0 0 cm /Im0 Do Q\n';
+    const iw0=pw-28, ih0=Math.round(pg.h*iw0/pg.w*1000)/1000;
+    const content='q '+iw0+' 0 0 '+ih0+' 14 '+(ph-14-ih0).toFixed(3)+' cm /Im0 Do Q\n';
     startObj(cntIds[i]);
     push('<</Length '+content.length+'>>\nstream\n'+content+'endstream\nendobj\n');
   });
@@ -263,7 +264,7 @@ async function exportPdf(){
     x.fillText('كشف زوار اللينك',W-pad,70);
     x.font='400 26px Tahoma,Arial,sans-serif';x.fillStyle='#555555';
     x.fillText('عدد الزيارات: '+rows.length+'     '+st.date+'  '+st.time,W-pad,112);
-    const cols=[{k:'name',w:250,ar:1,l:'الاسم'},{k:'model',w:300,ar:0,l:'الموديل'},{k:'os',w:200,ar:0,l:'النظام'},{k:'city',w:230,ar:1,l:'المدينة'},{k:'ip',w:230,ar:0,l:'IP'},{k:'when',w:270,ar:0,l:'الوقت'}];
+    const cols=[{k:'name',w:230,ar:1,l:'الاسم'},{k:'model',w:250,ar:0,l:'الموديل'},{k:'os',w:180,ar:0,l:'النظام'},{k:'city',w:340,ar:0,l:'المدينة'},{k:'ip',w:240,ar:0,l:'IP'},{k:'when',w:280,ar:0,l:'الوقت'}];
     let y=headH;
     x.fillStyle='#f2ead9';x.fillRect(pad,y-rowH+28,W-2*pad,rowH-8);
     let cx=W-pad;
@@ -276,7 +277,7 @@ async function exportPdf(){
     y+=rowH;
     x.font='400 25px Tahoma,Arial,sans-serif';
     rows.forEach(r=>{
-      const city=[r.ipCity,r.country].filter(Boolean).join('، ');
+      const city=[r.ipCity,r.country].filter(Boolean).join(', ');
       const vals={name:r.name||'بدون اسم',model:r.model||'',os:r.os||'',city:city,ip:r.ip||'',when:(r.date||'')+' '+(r.time||'')};
       let cx2=W-pad;
       x.fillStyle='#222222';
