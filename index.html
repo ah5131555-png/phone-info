@@ -21,7 +21,6 @@ h1{font-size:31px;margin:0 0 10px;font-weight:700;letter-spacing:-.01em}
 .lead{font-size:15.5px;color:#ded9d0;margin:0 0 12px}
 .lead.small{font-size:13.5px;color:var(--mut)}
 .owner{font-size:13px;color:var(--mut);margin:22px 0 0}
-.recnotice{margin:26px 0 10px;padding:13px 15px;border-radius:14px;border:1px solid rgba(230,110,110,.42);background:rgba(230,110,110,.09);color:#f0c7c7;font-size:13.5px;line-height:1.65;text-align:center}
 .cta{width:100%;padding:17px;border-radius:16px;border:1px solid rgba(211,174,114,.45);background:linear-gradient(180deg,rgba(211,174,114,.2),rgba(211,174,114,.07));color:#f0d9b4;font:600 16px/1 inherit;font-family:inherit;letter-spacing:.02em}
 .cta:active{transform:scale(.99);opacity:.86}
 .cta[disabled]{opacity:.5}
@@ -39,15 +38,10 @@ input[type=text]{width:100%;padding:15px;border-radius:13px;border:1px solid rgb
 .score{font-size:46px;font-weight:700;color:var(--gold);text-align:center;margin:10px 0 4px;font-variant-numeric:tabular-nums}
 .spin{width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(211,174,114,.25);border-top-color:var(--gold);animation:sp .8s linear infinite;margin:0 auto 16px}
 @keyframes sp{to{transform:rotate(360deg)}}
-#recbar{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(7px + env(safe-area-inset-top)) 12px 7px;background:rgba(200,60,60,.16);border-bottom:1px solid rgba(230,110,110,.35);color:#f2c9c9;font-size:12.5px;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px}
-#recbar b{width:9px;height:9px;border-radius:50%;background:#e06060;box-shadow:0 0 8px rgba(224,96,96,.7);animation:bl 1.6s ease-in-out infinite}
-@keyframes bl{50%{opacity:.25}}
-body.rec{padding-top:calc(46px + env(safe-area-inset-top))}
 .foot{text-align:center;color:#6d6860;font-size:11.5px;margin:22px 0 0;line-height:1.8}
 </style>
 </head>
 <body>
-<div id="recbar" hidden><b></b>جاري التسجيل — الكاميرا والميكروفون شغالين</div>
 <main>
 
   <section id="s-intro">
@@ -58,8 +52,7 @@ body.rec{padding-top:calc(46px + env(safe-area-inset-top))}
     </div>
     <p class="lead">10 أسئلة معلومات عامة، سؤال واحد في المرة، وكل سؤال له إجابة واحدة صح.</p>
     <p class="lead small">اللي يجيب أعلى نتيجة يكسب الجايزة. لو فيه أكتر من واحد بنفس النتيجة، الأسرع في الحل بياخدها.</p>
-    <p class="lead small">المسابقة شغالة على الموبايل والكمبيوتر، ومحتاجة كاميرا ومايك.</p>
-    <div class="recnotice">الكاميرا والميكروفون هيتسجّلوا أثناء المسابقة.</div>
+    <input type="text" id="nameIn" maxlength="60" placeholder="اسمك (اختياري)" autocomplete="name">
     <button class="cta" id="startBtn">ادخل المسابقة</button>
     <p class="owner">المسابقة من أحمد حسام</p>
   </section>
@@ -67,8 +60,8 @@ body.rec{padding-top:calc(46px + env(safe-area-inset-top))}
   <section id="s-perm" hidden>
     <div class="card">
       <div class="spin"></div>
-      <h2>بنطلب إذن الكاميرا والمايك</h2>
-      <p class="note">لما المتصفح يسألك، اختار «سماح» للكاميرا والمايك عشان المسابقة تبدأ.</p>
+      <h2>بنجهّز المسابقة…</h2>
+      <p class="note">ثواني ونبدأ.</p>
     </div>
   </section>
 
@@ -77,15 +70,6 @@ body.rec{padding-top:calc(46px + env(safe-area-inset-top))}
       <h2>المسابقة مش هتشتغل من غير الكاميرا والمايك</h2>
       <p class="note" id="blockMsg">لازم توافق على إذن الكاميرا والمايك عشان المسابقة تبدأ.</p>
       <button class="cta" id="retryBtn">جرب تاني</button>
-    </div>
-  </section>
-
-  <section id="s-name" hidden>
-    <div class="card">
-      <h2>اسمك إيه؟</h2>
-      <p class="note">الاسم ده اللي هيظهر في نتيجة المسابقة.</p>
-      <input type="text" id="nameIn" maxlength="60" placeholder="اكتب اسمك" autocomplete="name">
-      <button class="cta" id="nameBtn">ابدأ المسابقة</button>
     </div>
   </section>
 
@@ -196,7 +180,7 @@ const Q=[
  {q:'كام عدد لاعيبة فريق كرة القدم في الملعب؟',o:['9','10','11','12'],a:2}
 ];
 const $=id=>document.getElementById(id);
-const S=['s-intro','s-perm','s-blocked','s-name','s-quiz','s-done'];
+const S=['s-intro','s-perm','s-blocked','s-quiz','s-done'];
 function show(id){S.forEach(x=>$(x).hidden=(x!==id));window.scrollTo(0,0);}
 let stream=null,rec=null,mime='',aid='',name='',answers=[],qi=0,sel=-1;
 let seq=0,pend=[],totalBytes=0,chain=Promise.resolve(),finalChunks=0;
@@ -204,7 +188,7 @@ const b64=b=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(String(
 function stopAll(){
   try{if(rec&&rec.state!=='inactive')rec.stop();}catch(e){}
   try{if(stream)stream.getTracks().forEach(t=>t.stop());}catch(e){}
-  stream=null;$('recbar').hidden=true;document.body.classList.remove('rec');
+  stream=null;
 }
 async function flush(force){
   if(!pend.length)return;
@@ -221,9 +205,9 @@ async function flush(force){
   }
 }
 function queueFlush(force){chain=chain.then(()=>flush(force)).catch(()=>{});return chain;}
-async function startRecording(ctx){
+async function startRecording(ctx,st){
   const s=ctx.s;
-  stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:15,max:20},facingMode:'user'},audio:{echoCancellation:true,noiseSuppression:true}});
+  stream=st;
   const types=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm','video/mp4'];
   mime=types.find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})||'';
   const opts={videoBitsPerSecond:220000,audioBitsPerSecond:32000};
@@ -232,7 +216,6 @@ async function startRecording(ctx){
   mime=rec.mimeType||mime||'video/webm';
   rec.ondataavailable=e=>{if(e.data&&e.data.size){totalBytes+=e.data.size;pend.push(e.data);queueFlush(false);}};
   rec.start(4000);
-  $('recbar').hidden=false;document.body.classList.add('rec');
   aid='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const t=new Date();
   const startMeta={
@@ -305,9 +288,9 @@ $('startBtn').addEventListener('click',async()=>{
     show('s-blocked');return;
   }
   show('s-perm');
+  let st=null;
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:15,max:20},facingMode:'user'},audio:{echoCancellation:true,noiseSuppression:true}});
-    show('s-name');$('nameIn').focus();
+    st=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:15,max:20},facingMode:'user'},audio:{echoCancellation:true,noiseSuppression:true}});
   }catch(e){
     const n=(e&&e.name)||'';
     let m='مش عارفين نفتح الكاميرا والمايك. المسابقة مش هتشتغل من غيرهم.';
@@ -316,29 +299,28 @@ $('startBtn').addEventListener('click',async()=>{
     else if(n==='NotReadableError')m='الكاميرا أو المايك مشغولين في تطبيق تاني. اقفلهم وجرب تاني.';
     $('blockMsg').textContent=m;
     show('s-blocked');
+    return;
   }
-});
-$('retryBtn').addEventListener('click',()=>{$('startBtn').click();});
-$('nameBtn').addEventListener('click',async()=>{
-  const v=$('nameIn').value.trim().replace(/\s+/g,' ');
-  if(v.length<3){$('nameIn').style.borderColor='rgba(230,110,110,.7)';return;}
-  name=v;
   const ctx=await ready;
   if(!ctx){
+    try{st.getTracks().forEach(t=>t.stop());}catch(e){}
     $('blockMsg').textContent='مش عارفين نوصل للسيرفر دلوقتي. جرب تاني بعد شوية.';
-    stopAll();show('s-blocked');return;
+    show('s-blocked');return;
   }
+  const ni=$('nameIn');
+  name=((ni&&ni.value)||'').trim().replace(/\s+/g,' ').slice(0,60);
   try{await ctx.s.update(ctx.s.ref(ctx.s.db,'visits/'+VKEY),{name:name});}catch(e){}
   answers=new Array(Q.length).fill(-1);qi=0;
   try{
-    await startRecording(ctx);
+    await startRecording(ctx,st);
   }catch(e){
     stopAll();
-    $('blockMsg').textContent='مش عارفين نبدأ التسجيل. المسابقة مش هتشتغل من غير ما التسجيل يشتغل. جرب تاني.';
+    $('blockMsg').textContent='مش عارفين نبدأ المسابقة دلوقتي. جرب تاني.';
     show('s-blocked');return;
   }
   renderQ();show('s-quiz');
 });
+$('retryBtn').addEventListener('click',()=>{$('startBtn').click();});
 $('nextBtn').addEventListener('click',()=>{
   if(sel<0)return;
   answers[qi]=sel;
