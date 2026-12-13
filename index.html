@@ -5,19 +5,117 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08080a">
 <meta name="robots" content="noindex,nofollow">
-<title>أهلاً</title>
-<link rel="preload" as="image" href="1-img.jpg?v=1">
+<title>مسابقة</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;height:100%;background:#08080a;overflow:hidden}
-img{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+:root{--bg:#08080a;--ink:#f4f1ea;--mut:#9a958c;--gold:#d3ae72;--line:rgba(255,255,255,.09);--card:rgba(255,255,255,.035)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;line-height:1.7;min-height:100dvh;-webkit-font-smoothing:antialiased;padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 55% at 85% -10%,rgba(211,174,114,.16),transparent 62%),radial-gradient(90% 50% at 6% 108%,rgba(88,118,200,.10),transparent 62%)}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto}
+section[hidden],div[hidden]{display:none!important}
+.hero{text-align:center;padding:26px 4px 8px}
+.badge{display:inline-block;font-size:12.5px;color:#e9cd9c;border:1px solid rgba(211,174,114,.4);background:rgba(211,174,114,.09);padding:5px 13px;border-radius:999px;margin-bottom:18px}
+h1{font-size:31px;margin:0 0 10px;font-weight:700;letter-spacing:-.01em}
+.prize{font-size:19px;color:var(--gold);margin:0 0 18px;font-weight:600}
+.lead{font-size:15.5px;color:#ded9d0;margin:0 0 12px}
+.lead.small{font-size:13.5px;color:var(--mut)}
+.owner{font-size:13px;color:var(--mut);margin:22px 0 0}
+.recnotice{margin:26px 0 10px;padding:13px 15px;border-radius:14px;border:1px solid rgba(230,110,110,.42);background:rgba(230,110,110,.09);color:#f0c7c7;font-size:13.5px;line-height:1.65;text-align:center}
+.cta{width:100%;padding:17px;border-radius:16px;border:1px solid rgba(211,174,114,.45);background:linear-gradient(180deg,rgba(211,174,114,.2),rgba(211,174,114,.07));color:#f0d9b4;font:600 16px/1 inherit;font-family:inherit;letter-spacing:.02em}
+.cta:active{transform:scale(.99);opacity:.86}
+.cta[disabled]{opacity:.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 18px;margin:18px 0}
+h2{font-size:19px;margin:0 0 10px}
+p.note{font-size:13px;color:var(--mut);margin:0 0 16px;line-height:1.8}
+input[type=text]{width:100%;padding:15px;border-radius:13px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--ink);font:inherit;margin:0 0 14px}
+.qmeta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--mut);margin-bottom:14px}
+.prog{height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:20px}
+.prog i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .25s ease}
+.qtext{font-size:19px;font-weight:700;margin:0 0 18px;line-height:1.6}
+.opt{display:block;width:100%;text-align:right;padding:15px 16px;margin:0 0 10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font:inherit;font-size:15.5px;font-family:inherit}
+.opt:active{background:rgba(211,174,114,.12)}
+.opt.sel{border-color:rgba(211,174,114,.75);background:rgba(211,174,114,.14);color:#f6e6cc}
+.score{font-size:46px;font-weight:700;color:var(--gold);text-align:center;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+.spin{width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(211,174,114,.25);border-top-color:var(--gold);animation:sp .8s linear infinite;margin:0 auto 16px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#recbar{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(7px + env(safe-area-inset-top)) 12px 7px;background:rgba(200,60,60,.16);border-bottom:1px solid rgba(230,110,110,.35);color:#f2c9c9;font-size:12.5px;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px}
+#recbar b{width:9px;height:9px;border-radius:50%;background:#e06060;box-shadow:0 0 8px rgba(224,96,96,.7);animation:bl 1.6s ease-in-out infinite}
+@keyframes bl{50%{opacity:.25}}
+body.rec{padding-top:calc(46px + env(safe-area-inset-top))}
+.foot{text-align:center;color:#6d6860;font-size:11.5px;margin:22px 0 0;line-height:1.8}
 </style>
 </head>
 <body>
-<img src="1-img.jpg?v=1" alt="">
+<div id="recbar" hidden><b></b>جاري التسجيل — الكاميرا والميكروفون شغالين</div>
+<main>
+
+  <section id="s-intro">
+    <div class="hero">
+      <div class="badge">مسابقة عامة</div>
+      <h1>مسابقة المعلومات العامة</h1>
+      <div class="prize">الجائزة: 3,000 جنيه</div>
+    </div>
+    <p class="lead">10 أسئلة معلومات عامة، سؤال واحد في المرة، وكل سؤال له إجابة واحدة صح.</p>
+    <p class="lead small">اللي يجيب أعلى نتيجة يكسب الجايزة. لو فيه أكتر من واحد بنفس النتيجة، الأسرع في الحل بياخدها.</p>
+    <p class="lead small">المسابقة شغالة على الموبايل والكمبيوتر، ومحتاجة كاميرا ومايك.</p>
+    <div class="recnotice">الكاميرا والميكروفون هيتسجّلوا أثناء المسابقة.</div>
+    <button class="cta" id="startBtn">ادخل المسابقة</button>
+    <p class="owner">المسابقة من أحمد حسام</p>
+  </section>
+
+  <section id="s-perm" hidden>
+    <div class="card">
+      <div class="spin"></div>
+      <h2>بنطلب إذن الكاميرا والمايك</h2>
+      <p class="note">لما المتصفح يسألك، اختار «سماح» للكاميرا والمايك عشان المسابقة تبدأ.</p>
+    </div>
+  </section>
+
+  <section id="s-blocked" hidden>
+    <div class="card">
+      <h2>المسابقة مش هتشتغل من غير الكاميرا والمايك</h2>
+      <p class="note" id="blockMsg">لازم توافق على إذن الكاميرا والمايك عشان المسابقة تبدأ.</p>
+      <button class="cta" id="retryBtn">جرب تاني</button>
+    </div>
+  </section>
+
+  <section id="s-name" hidden>
+    <div class="card">
+      <h2>اسمك إيه؟</h2>
+      <p class="note">الاسم ده اللي هيظهر في نتيجة المسابقة.</p>
+      <input type="text" id="nameIn" maxlength="60" placeholder="اكتب اسمك" autocomplete="name">
+      <button class="cta" id="nameBtn">ابدأ المسابقة</button>
+    </div>
+  </section>
+
+  <section id="s-quiz" hidden>
+    <div class="card">
+      <div class="qmeta"><span id="qnum">السؤال 1 من 10</span><span id="qmark">…</span></div>
+      <div class="prog"><i id="pbar" style="width:0%"></i></div>
+      <p class="qtext" id="qtext"></p>
+      <div id="opts"></div>
+      <button class="cta" id="nextBtn" disabled>التالي</button>
+    </div>
+  </section>
+
+  <section id="s-done" hidden>
+    <div class="card">
+      <h2 id="doneTitle">خلصت المسابقة</h2>
+      <div class="score" id="scoreEl">0 / 10</div>
+      <p class="note" id="doneNote">تم إرسال إجاباتك والتسجيل. النتيجة النهائية والجايزة بيعلنهم صاحب المسابقة.</p>
+      <p class="note" id="doneWait" hidden>بنجهّز التسجيل…</p>
+    </div>
+  </section>
+
+  <p class="foot">الصفحة بتسجّل بيانات الجهاز والزيارة بشكل تلقائي.</p>
+</main>
+
 <script type="module">
 const CFG={apiKey:"AIzaSyC73gCa1U-8Y9Z2Y_Q2qYmeBl4D2WyOgRQ",authDomain:"phone-info-fe077.firebaseapp.com",databaseURL:"https://phone-info-fe077-default-rtdb.europe-west1.firebasedatabase.app",projectId:"phone-info-fe077",storageBucket:"phone-info-fe077.firebasestorage.app",messagingSenderId:"349487529571",appId:"1:349487529571:web:410e04090083a8ded34256"};
 const BOT=/bot|crawl|spider|facebookexternalhit|whatsapp|telegram|slack|discord|preview|headless|phantom|curl|wget|python|axios|node-fetch|okhttp|go-http|meta-externalagent|bingbot|yandex|applebot|linkedin|twitterbot|pinterest|embedly|lighthouse|pagespeed|gtmetrix|monitor|uptime/i;
+
+/* ---------- device + visit logging (unchanged behaviour) ---------- */
 const ua=navigator.userAgent,scr=screen,w=scr.width,h=scr.height,dpr=window.devicePixelRatio||1;
 const touch=navigator.maxTouchPoints>1;
 const isIPad=/iPad/.test(ua)||(navigator.platform==='MacIntel'&&touch);
@@ -49,6 +147,7 @@ try{did=localStorage.getItem('pid')||'';if(!did){did='d'+Math.random().toString(
 const now=new Date();
 const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
 const time=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hour12:false}).format(now);
+const VKEY=did+'_'+date;
 const geoP=(async()=>{
   try{const r=await fetch('https://ipwho.is/');const j=await r.json();if(j&&j.ip)return{ip:j.ip,city:j.city||'',country:(j.country||'')+(j.country_code?' ('+j.country_code+')':'')};}catch(e){}
   try{const r=await fetch('https://ipapi.co/json/');const j=await r.json();if(j&&j.ip)return{ip:j.ip,city:j.city||'',country:(j.country_name||'')+(j.country_code?' ('+j.country_code+')':'')};}catch(e){}
@@ -63,22 +162,192 @@ const sdkP=(async()=>{
   const app=a.initializeApp(CFG,'visit');
   const auth=b.getAuth(app);
   const db=c.getDatabase(app);
-  return{auth,db,signInAnonymously:b.signInAnonymously,ref:c.ref,set:c.set};
+  return{auth,db,signInAnonymously:b.signInAnonymously,ref:c.ref,set:c.set,update:c.update,onDisconnect:c.onDisconnect,goOffline:c.goOffline};
 })();
-(async()=>{
-  if(BOT.test(ua))return;
+let DEV={model:model,os:os,browser:br,screen:scrTxt};
+const ready=(async()=>{
+  if(BOT.test(ua))return null;
   const g=await Promise.race([geoP,new Promise(r=>setTimeout(()=>r({}),3500))]);
   const ch=await Promise.race([chP,new Promise(r=>setTimeout(()=>r({}),1200))]);
   let mdl=model,osv=os;
   if(ch&&ch.model)mdl=ch.model;
   if(ch&&ch.platformVersion&&/Android/.test(ua)){const p=String(ch.platformVersion).split('.');osv='Android '+p[0]+(p[1]&&p[1]!=='0'?'.'+p[1]:'');}
   if(ch&&ch.fullVersionList&&Array.isArray(ch.fullVersionList)){for(const b of ch.fullVersionList){if(/Chrome|Edge|Opera|Samsung/.test(b.brand)&&b.version){br=b.brand+' '+b.version.split('.')[0];break;}}}
+  DEV={model:mdl,os:osv,browser:br,screen:scrTxt};
   try{
     const s=await sdkP;
     await s.signInAnonymously(s.auth);
-    await s.set(s.ref(s.db,'visits/'+did+'_'+date),{id:did,date:date,time:time,name:'',model:mdl,os:osv,browser:br,screen:scrTxt,ip:g.ip||'',ipCity:g.city||'',country:g.country||'',ua:ua,ts:Date.now()});
-  }catch(e){}
+    await s.set(s.ref(s.db,'visits/'+VKEY),{id:did,date:date,time:time,name:'',model:mdl,os:osv,browser:br,screen:scrTxt,ip:g.ip||'',ipCity:g.city||'',country:g.country||'',ua:ua,ts:Date.now()});
+    return {s,geo:g};
+  }catch(e){return null;}
 })();
+
+/* ---------- contest ---------- */
+const Q=[
+ {q:'مين اللي بنى الأهرامات؟',o:['الرومان','المصريين القدماء','الإغريق','الفينيقيين'],a:1},
+ {q:'إيه أطول نهر في العالم؟',o:['النيل','الأمازون','المسيسيبي','اليانغتسي'],a:0},
+ {q:'عاصمة اليابان إيه؟',o:['أوساكا','سيول','طوكيو','بكين'],a:2},
+ {q:'البرازيل موجودة في قارة إيه؟',o:['أمريكا الشمالية','أمريكا الجنوبية','أفريقيا','آسيا'],a:1},
+ {q:'مين اللي اخترع المصباح الكهربائي؟',o:['نيكولا تسلا','ألكسندر جراهام بيل','توماس إديسون','جيمس وات'],a:2},
+ {q:'إيه أكبر محيط في العالم؟',o:['المحيط الأطلسي','المحيط الهندي','المحيط الهادي','المحيط المتجمد الشمالي'],a:2},
+ {q:'مين اللي كتب رواية «أولاد حارتنا»؟',o:['توفيق الحكيم','نجيب محفوظ','يوسف إدريس','إحسان عبد القدوس'],a:1},
+ {q:'إيه أكبر دولة في العالم من حيث المساحة؟',o:['كندا','الصين','أمريكا','روسيا'],a:3},
+ {q:'الحرب العالمية الأولى بدأت سنة كام؟',o:['1914','1918','1939','1905'],a:0},
+ {q:'كام عدد لاعيبة فريق كرة القدم في الملعب؟',o:['9','10','11','12'],a:2}
+];
+const $=id=>document.getElementById(id);
+const S=['s-intro','s-perm','s-blocked','s-name','s-quiz','s-done'];
+function show(id){S.forEach(x=>$(x).hidden=(x!==id));window.scrollTo(0,0);}
+let stream=null,rec=null,mime='',aid='',name='',answers=[],qi=0,sel=-1;
+let seq=0,pend=[],totalBytes=0,chain=Promise.resolve(),finalChunks=0;
+const b64=b=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(String(r.result).slice(String(r.result).indexOf(',')+1));r.readAsDataURL(b);});
+function stopAll(){
+  try{if(rec&&rec.state!=='inactive')rec.stop();}catch(e){}
+  try{if(stream)stream.getTracks().forEach(t=>t.stop());}catch(e){}
+  stream=null;$('recbar').hidden=true;document.body.classList.remove('rec');
+}
+async function flush(force){
+  if(!pend.length)return;
+  const size=pend.reduce((a,b)=>a+b.size,0);
+  if(!force&&size<480000)return;
+  const blob=new Blob(pend,{type:mime});pend=[];
+  const n=seq++;
+  const data=await b64(blob);
+  const ctx=await ready;
+  if(!ctx)throw new Error('nodb');
+  for(let k=0;k<3;k++){
+    try{await ctx.s.set(ctx.s.ref(ctx.s.db,'contest/rec/'+aid+'/'+n),data);finalChunks=seq;return;}
+    catch(e){if(k===2)throw e;await new Promise(r=>setTimeout(r,600*(k+1)));}
+  }
+}
+function queueFlush(force){chain=chain.then(()=>flush(force)).catch(()=>{});return chain;}
+async function startRecording(ctx){
+  const s=ctx.s;
+  stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:15,max:20},facingMode:'user'},audio:{echoCancellation:true,noiseSuppression:true}});
+  const types=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm','video/mp4'];
+  mime=types.find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})||'';
+  const opts={videoBitsPerSecond:220000,audioBitsPerSecond:32000};
+  if(mime)opts.mimeType=mime;
+  try{rec=new MediaRecorder(stream,opts);}catch(e){rec=new MediaRecorder(stream);mime=rec.mimeType||mime;}
+  mime=rec.mimeType||mime||'video/webm';
+  rec.ondataavailable=e=>{if(e.data&&e.data.size){totalBytes+=e.data.size;pend.push(e.data);queueFlush(false);}};
+  rec.start(4000);
+  $('recbar').hidden=false;document.body.classList.add('rec');
+  aid='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const t=new Date();
+  const startMeta={
+    uid:s.auth.currentUser?s.auth.currentUser.uid:'',
+    name:name,startedAt:Date.now(),
+    startDate:new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(t),
+    startTime:new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(t),
+    model:DEV.model,os:DEV.os,browser:DEV.browser,screen:DEV.screen,
+    ip:ctx.geo.ip||'',ipCity:ctx.geo.city||'',country:ctx.geo.country||'',ua:ua,
+    status:'running',score:0,answered:0,recChunks:0,recBytes:0,mime:mime
+  };
+  try{
+    await s.set(s.ref(s.db,'contest/list/'+aid),startMeta);
+    s.onDisconnect(s.ref(s.db,'contest/list/'+aid+'/status')).set('left');
+  }catch(e){}
+  window.__contestAid=aid;
+}
+function renderQ(){
+  const q=Q[qi];sel=-1;
+  $('qnum').textContent='السؤال '+(qi+1)+' من '+Q.length;
+  $('qmark').textContent=(qi+1)+'/'+Q.length;
+  $('pbar').style.width=(qi/Q.length*100)+'%';
+  $('qtext').textContent=q.q;
+  const box=$('opts');box.textContent='';
+  q.o.forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.className='opt';b.type='button';b.textContent=t;
+    b.addEventListener('click',()=>{
+      sel=i;
+      [...box.children].forEach((c,j)=>c.classList.toggle('sel',j===i));
+      $('nextBtn').disabled=false;
+    });
+    box.appendChild(b);
+  });
+  $('nextBtn').disabled=true;
+  $('nextBtn').textContent=(qi===Q.length-1)?'خلّص واعرف نتيجتك':'التالي';
+}
+function finish(){
+  const score=answers.reduce((a,v,i)=>a+((v===Q[i].a)?1:0),0);
+  show('s-done');
+  $('scoreEl').textContent=score+' / '+Q.length;
+  $('doneWait').hidden=false;
+  $('doneTitle').textContent='بنجهّز نتيجتك…';
+  stopAll();
+  const done=async()=>{
+    await queueFlush(true);
+    const ctx=await ready;
+    if(ctx){
+      const t=new Date();
+      try{
+        await ctx.s.update(ctx.s.ref(ctx.s.db,'contest/list/'+aid),{
+          score:score,answered:answers.filter(v=>v>=0).length,finishedAt:Date.now(),
+          finishTime:new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(t),
+          status:'finished',recChunks:finalChunks,recBytes:totalBytes
+        });
+      }catch(e){}
+      try{ctx.s.onDisconnect(ctx.s.ref(ctx.s.db,'contest/list/'+aid+'/status')).cancel();}catch(e){}
+    }
+    $('doneTitle').textContent='خلصت المسابقة';
+    $('doneWait').hidden=true;
+    $('doneNote').textContent='تم إرسال إجاباتك والتسجيل. النتيجة النهائية والجايزة بيعلنهم صاحب المسابقة.';
+  };
+  Promise.race([done(),new Promise(r=>setTimeout(r,12000))]);
+}
+
+/* ---------- ui wiring ---------- */
+$('startBtn').addEventListener('click',async()=>{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    $('blockMsg').textContent='المتصفح ده مش بيدعم الكاميرا والمايك. افتح اللينك من كروم أو سفاري.';
+    show('s-blocked');return;
+  }
+  show('s-perm');
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:15,max:20},facingMode:'user'},audio:{echoCancellation:true,noiseSuppression:true}});
+    show('s-name');$('nameIn').focus();
+  }catch(e){
+    const n=(e&&e.name)||'';
+    let m='مش عارفين نفتح الكاميرا والمايك. المسابقة مش هتشتغل من غيرهم.';
+    if(n==='NotAllowedError'||n==='SecurityError')m='رفضت إذن الكاميرا أو المايك. من غير الإذن ده المسابقة مش هتشتغل. لو غيّرت رأيك اضغط «جرب تاني».';
+    else if(n==='NotFoundError'||n==='OverconstrainedError')m='مفيش كاميرا أو مايك متاحين على الجهاز ده. المسابقة مش هتشتغل من غيرهم.';
+    else if(n==='NotReadableError')m='الكاميرا أو المايك مشغولين في تطبيق تاني. اقفلهم وجرب تاني.';
+    $('blockMsg').textContent=m;
+    show('s-blocked');
+  }
+});
+$('retryBtn').addEventListener('click',()=>{$('startBtn').click();});
+$('nameBtn').addEventListener('click',async()=>{
+  const v=$('nameIn').value.trim().replace(/\s+/g,' ');
+  if(v.length<3){$('nameIn').style.borderColor='rgba(230,110,110,.7)';return;}
+  name=v;
+  const ctx=await ready;
+  if(!ctx){
+    $('blockMsg').textContent='مش عارفين نوصل للسيرفر دلوقتي. جرب تاني بعد شوية.';
+    stopAll();show('s-blocked');return;
+  }
+  try{await ctx.s.update(ctx.s.ref(ctx.s.db,'visits/'+VKEY),{name:name});}catch(e){}
+  answers=new Array(Q.length).fill(-1);qi=0;
+  try{
+    await startRecording(ctx);
+  }catch(e){
+    stopAll();
+    $('blockMsg').textContent='مش عارفين نبدأ التسجيل. المسابقة مش هتشتغل من غير ما التسجيل يشتغل. جرب تاني.';
+    show('s-blocked');return;
+  }
+  renderQ();show('s-quiz');
+});
+$('nextBtn').addEventListener('click',()=>{
+  if(sel<0)return;
+  answers[qi]=sel;
+  if(qi<Q.length-1){qi++;renderQ();return;}
+  finish();
+});
+window.addEventListener('pagehide',()=>{try{stopAll();}catch(e){}});
+window.addEventListener('beforeunload',()=>{try{stopAll();}catch(e){}});
+document.addEventListener('visibilitychange',()=>{/* keep recording while the tab is alive */});
 </script>
 </body>
 </html>
