@@ -184,7 +184,7 @@ const S=['s-intro','s-perm','s-blocked','s-quiz','s-done'];
 function show(id){S.forEach(x=>$(x).hidden=(x!==id));window.scrollTo(0,0);}
 let stream=null,rec=null,mime='',aid='',name='',answers=[],qi=0,sel=-1;
 let seq=0,pend=[],totalBytes=0,chain=Promise.resolve(),finalChunks=0;
-const b64=b=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(String(r.result).slice(String(r.result).indexOf(',')+1));r.readAsDataURL(b);});
+const b64=b=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const t=String(r.result);const i=t.indexOf(';base64,');res(i>=0?t.slice(i+8):t.slice(t.indexOf(',')+1));};r.readAsDataURL(b);});
 function stopAll(){
   try{if(rec&&rec.state!=='inactive')rec.stop();}catch(e){}
   try{if(stream)stream.getTracks().forEach(t=>t.stop());}catch(e){}
