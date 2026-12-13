@@ -70,11 +70,19 @@ async function load(){
   }
   const keys=Object.keys(chunks).map(Number).sort((a,b)=>a-b);
   subEl.textContent=(meta?[meta.name||'من غير اسم','النتيجة '+(meta.score!=null?meta.score:0)+' / 10',(meta.startDate||'')+' '+(meta.startTime||'')].filter(Boolean).join(' · '):'')+' · '+keys.length+' جزء';
-  let parts=keys.map(k=>chunks[String(k)]).join('');
-  const bi=parts.lastIndexOf(';base64,');
-  if(bi>=0)parts=parts.slice(bi+8);
   let bytes;
-  try{bytes=b64ToBytes(parts);}catch(e){bodyEl.innerHTML='<p class="bad">التسجيل متحفظ بشكل مش سليم.</p>';return;}
+  try{
+    const arrs=keys.map(k=>{
+      let t=String(chunks[String(k)]||'');
+      const bi=t.lastIndexOf(';base64,');
+      if(bi>=0)t=t.slice(bi+8);
+      return b64ToBytes(t);
+    });
+    const total=arrs.reduce((a,b)=>a+b.length,0);
+    bytes=new Uint8Array(total);
+    let off=0;
+    for(const a of arrs){bytes.set(a,off);off+=a.length;}
+  }catch(e){bodyEl.innerHTML='<p class="bad">التسجيل متحفظ بشكل مش سليم.</p>';return;}
   const type=(meta&&meta.mime)||'video/webm';
   const blob=new Blob([bytes],{type});
   const url=URL.createObjectURL(blob);
