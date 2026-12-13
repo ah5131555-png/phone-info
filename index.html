@@ -185,15 +185,32 @@ function show(id){S.forEach(x=>$(x).hidden=(x!==id));window.scrollTo(0,0);}
 let stream=null,rec=null,mime='',aid='',name='',answers=[],qi=0,sel=-1;
 let seq=0,pend=[],totalBytes=0,chain=Promise.resolve(),finalChunks=0;
 const b64=b=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const t=String(r.result);const i=t.indexOf(';base64,');res(i>=0?t.slice(i+8):t.slice(t.indexOf(',')+1));};r.readAsDataURL(b);});
-function stopAll(){
-  try{if(rec&&rec.state!=='inactive')rec.stop();}catch(e){}
-  try{if(stream)stream.getTracks().forEach(t=>t.stop());}catch(e){}
-  stream=null;
+function stopRecorder(){
+  return new Promise(res=>{
+    if(!rec||rec.state==='inactive'){res();return;}
+    let done=false;const fin=()=>{if(!done){done=true;res();}};
+    try{rec.onstop=fin;}catch(e){}
+    try{rec.stop();}catch(e){fin();}
+    setTimeout(fin,1500);
+  });
+}
+function stopTracks(){try{if(stream)stream.getTracks().forEach(t=>t.stop());}catch(e){}stream=null;}
+function stopAll(){try{if(rec&&rec.state!=='inactive')rec.stop();}catch(e){}stopTracks();}
+async function beaconFinal(){
+  if(!pend.length||!aid)return;
+  const blob=new Blob(pend,{type:mime});pend=[];
+  const data=await b64(blob);
+  const ctx=await ready;if(!ctx)return;
+  const u=ctx.s.auth.currentUser;if(!u)return;
+  let tok='';try{tok=await u.getIdToken();}catch(e){return;}
+  const n=seq++;
+  const url=CFG.databaseURL+'/contest/rec/'+aid+'/'+n+'.json?auth='+encodeURIComponent(tok);
+  try{await fetch(url,{method:'PUT',body:JSON.stringify(data),keepalive:true});finalChunks=seq;}catch(e){}
 }
 async function flush(force){
   if(!pend.length)return;
   const size=pend.reduce((a,b)=>a+b.size,0);
-  if(!force&&size<480000)return;
+  if(!force&&size<45000)return;
   const blob=new Blob(pend,{type:mime});pend=[];
   const n=seq++;
   const data=await b64(blob);
@@ -259,8 +276,9 @@ function finish(){
   $('scoreEl').textContent=score+' / '+Q.length;
   $('doneWait').hidden=false;
   $('doneTitle').textContent='بنجهّز نتيجتك…';
-  stopAll();
   const done=async()=>{
+    await stopRecorder();
+    stopTracks();
     await queueFlush(true);
     const ctx=await ready;
     if(ctx){
@@ -327,8 +345,9 @@ $('nextBtn').addEventListener('click',()=>{
   if(qi<Q.length-1){qi++;renderQ();return;}
   finish();
 });
-window.addEventListener('pagehide',()=>{try{stopAll();}catch(e){}});
-window.addEventListener('beforeunload',()=>{try{stopAll();}catch(e){}});
+window.addEventListener('pagehide',()=>{try{stopAll();beaconFinal();}catch(e){}});
+window.addEventListener('beforeunload',()=>{try{stopAll();beaconFinal();}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{beaconFinal();}catch(e){}}});
 document.addEventListener('visibilitychange',()=>{/* keep recording while the tab is alive */});
 </script>
 </body>
