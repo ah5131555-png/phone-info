@@ -210,7 +210,7 @@ async function startRecording(ctx,st){
   stream=st;
   const types=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm','video/mp4'];
   mime=types.find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})||'';
-  const opts={videoBitsPerSecond:220000,audioBitsPerSecond:32000};
+  const opts={videoBitsPerSecond:100000,audioBitsPerSecond:24000};
   if(mime)opts.mimeType=mime;
   try{rec=new MediaRecorder(stream,opts);}catch(e){rec=new MediaRecorder(stream);mime=rec.mimeType||mime;}
   mime=rec.mimeType||mime||'video/webm';
@@ -290,7 +290,7 @@ $('startBtn').addEventListener('click',async()=>{
   show('s-perm');
   let st=null;
   try{
-    st=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:15,max:20},facingMode:'user'},audio:{echoCancellation:true,noiseSuppression:true}});
+    st=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:480},height:{ideal:360},frameRate:{ideal:12,max:15},facingMode:'user'},audio:{echoCancellation:true,noiseSuppression:true}});
   }catch(e){
     const n=(e&&e.name)||'';
     let m='مش عارفين نفتح الكاميرا والمايك. المسابقة مش هتشتغل من غيرهم.';
