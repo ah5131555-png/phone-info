@@ -428,7 +428,7 @@ function cRender(rs){
     it.appendChild(el('div','sub',[r.browser,r.screen].filter(Boolean).join(' · ')));
     it.appendChild(el('div','sub',[r.ip,[r.ipCity,r.country].filter(Boolean).join('، ')].filter(Boolean).join(' · ')+(r.ip?' (تقريبي)':'')));
     it.appendChild(el('div','sub','بدأ '+(r.startTime||'—')+' · خلّص '+(r.finishTime||(r.status==='finished'?'—':'لسه شغال'))+(r.status==='left'?' · خرج من غير ما يسلّم':'')));
-    if(r.status==='finished'||Number(r.recChunks)>0){
+    if(r.status==='finished'||r.status==='left'||Number(r.recChunks)>0){
       const a=el('a','clink','شغّل التسجيل');
       a.href='rec.html#id='+encodeURIComponent(r.key);
       a.target='_blank';
