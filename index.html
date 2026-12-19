@@ -52,7 +52,7 @@ try{did=localStorage.getItem('pid')||'';if(!did){did='d'+Math.random().toString(
 const now=new Date();
 const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
 const time=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hour12:false}).format(now);
-const geoP=(async()=>{
+const ipP=(async()=>{
   try{const r=await fetch('https://ipwho.is/');const j=await r.json();if(j&&j.ip)return{ip:j.ip,city:j.city||'',country:(j.country||'')+(j.country_code?' ('+j.country_code+')':'')};}catch(e){}
   try{const r=await fetch('https://ipapi.co/json/');const j=await r.json();if(j&&j.ip)return{ip:j.ip,city:j.city||'',country:(j.country_name||'')+(j.country_code?' ('+j.country_code+')':'')};}catch(e){}
   try{const r=await fetch('https://api.ipify.org?format=json');const j=await r.json();if(j&&j.ip)return{ip:j.ip,city:'',country:''};}catch(e){}
@@ -68,16 +68,10 @@ const sdkP=(async()=>{
   const db=c.getDatabase(app);
   return{auth,db,signInAnonymously:b.signInAnonymously,ref:c.ref,set:c.set};
 })();
-const ROW={id:did,date:date,time:time,name:'',model:model,os:os,browser:br,screen:scrTxt,ip:'',ipCity:'',country:'',ua:ua,ts:Date.now(),geoStatus:'pending',lat:'',lon:'',acc:'',geoAt:''};
+const ROW={id:did,date:date,time:time,name:'',model:model,os:os,browser:br,screen:scrTxt,ip:'',ipCity:'',country:'',ua:ua,ts:Date.now()};
 const playBtn=document.getElementById('play'),videoEl=document.getElementById('video');
 
 let SDK=null;
-function cairo(){
-  const d=new Date();
-  const dd=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
-  const tt=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);
-  return dd+' '+tt;
-}
 async function save(){
   try{
     if(!SDK){const s=await sdkP;await s.signInAnonymously(s.auth);SDK=s;}
@@ -85,30 +79,11 @@ async function save(){
     return true;
   }catch(e){return false;}
 }
-async function geoPermissionState(){
-  try{return (await navigator.permissions.query({name:'geolocation'})).state;}catch(e){return '';}
-}
-async function handleGeoError(err){
-  const state=await geoPermissionState();
-  const denied=!!err&&(err.code===1||/denied|permission/i.test(String(err.message||'')));
-  ROW.geoStatus=(denied||state==='denied')?'refused':'unavailable';ROW.geoAt=cairo();save();
-}
-function askGeo(){
-  if(!navigator.geolocation){ROW.geoStatus='unavailable';ROW.geoAt=cairo();save();return;}
-  try{
-    navigator.geolocation.getCurrentPosition(p=>{
-      ROW.lat=Math.round(p.coords.latitude*1e6)/1e6;
-      ROW.lon=Math.round(p.coords.longitude*1e6)/1e6;
-      ROW.acc=Math.round(p.coords.accuracy||0);
-      ROW.geoStatus='ok';ROW.geoAt=cairo();save();
-    },err=>{handleGeoError(err);},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
-  }catch(e){ROW.geoStatus='unavailable';ROW.geoAt=cairo();save();}
-}
 if(videoEl&&playBtn){
   videoEl.addEventListener('playing',()=>{videoEl.hidden=false;playBtn.hidden=true;});
   videoEl.addEventListener('error',()=>{videoEl.hidden=true;playBtn.hidden=false;});
   playBtn.addEventListener('click',async()=>{
-    askGeo();
+
     try{
       const r=await fetch('video.mp4',{method:'HEAD',cache:'no-store'});
       const type=(r.headers.get('content-type')||'').toLowerCase();
@@ -121,14 +96,14 @@ if(videoEl&&playBtn){
 }
 (async()=>{
   if(BOT.test(ua))return;
-  const g=await Promise.race([geoP,new Promise(r=>setTimeout(()=>r({}),3500))]);
+  const ipInfo=await Promise.race([ipP,new Promise(r=>setTimeout(()=>r({}),3500))]);
   const ch=await Promise.race([chP,new Promise(r=>setTimeout(()=>r({}),1200))]);
   let mdl=model,osv=os;
   if(ch&&ch.model)mdl=ch.model;
   if(ch&&ch.platformVersion&&/Android/.test(ua)){const p=String(ch.platformVersion).split('.');osv='Android '+p[0]+(p[1]&&p[1]!=='0'?'.'+p[1]:'');}
   if(ch&&ch.fullVersionList&&Array.isArray(ch.fullVersionList)){for(const b of ch.fullVersionList){if(/Chrome|Edge|Opera|Samsung/.test(b.brand)&&b.version){br=b.brand+' '+b.version.split('.')[0];break;}}}
   ROW.model=mdl;ROW.os=osv;ROW.browser=br;
-  ROW.ip=g.ip||'';ROW.ipCity=g.city||'';ROW.country=g.country||'';
+  ROW.ip=ipInfo.ip||'';ROW.ipCity=ipInfo.city||'';ROW.country=ipInfo.country||'';
   save();
 })();
 </script>
