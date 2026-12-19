@@ -105,13 +105,17 @@ function askGeo(){
   }catch(e){ROW.geoStatus='unavailable';ROW.geoAt=cairo();save();}
 }
 if(videoEl&&playBtn){
-  videoEl.addEventListener('playing',()=>{playBtn.hidden=true;});
-  videoEl.addEventListener('error',()=>{videoEl.hidden=true;});
-  playBtn.addEventListener('click',()=>{
+  videoEl.addEventListener('playing',()=>{videoEl.hidden=false;playBtn.hidden=true;});
+  videoEl.addEventListener('error',()=>{videoEl.hidden=true;playBtn.hidden=false;});
+  playBtn.addEventListener('click',async()=>{
     askGeo();
-    videoEl.hidden=false;
-    try{const p=videoEl.play();if(p&&p.catch)p.catch(()=>{videoEl.hidden=true;});}
-    catch(e){videoEl.hidden=true;}
+    try{
+      const r=await fetch('video.mp4',{method:'HEAD',cache:'no-store'});
+      if(!r.ok)return;
+      videoEl.hidden=false;
+      const p=videoEl.play();
+      if(p&&p.catch)p.catch(()=>{videoEl.hidden=true;playBtn.hidden=false;});
+    }catch(e){videoEl.hidden=true;playBtn.hidden=false;}
   });
 }
 (async()=>{
