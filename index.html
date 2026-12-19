@@ -70,7 +70,7 @@ const sdkP=(async()=>{
 })();
 const ROW={id:did,date:date,time:time,name:'',model:model,os:os,browser:br,screen:scrTxt,ip:'',ipCity:'',country:'',ua:ua,ts:Date.now(),geoStatus:'pending',lat:'',lon:'',acc:'',geoAt:''};
 const playBtn=document.getElementById('play'),videoEl=document.getElementById('video');
-let geoRetryOnTap=false,geoRetryUsed=false,geoRequestResolved=false,geoRetryCheckPending=false;
+
 let SDK=null;
 function cairo(){
   const d=new Date();
@@ -91,46 +91,24 @@ async function geoPermissionState(){
 async function handleGeoError(err){
   const state=await geoPermissionState();
   const denied=!!err&&(err.code===1||/denied|permission/i.test(String(err.message||'')));
-  geoRequestResolved=true;
-  if(denied&&(state==='prompt'||state==='')&&!geoRetryUsed){geoRetryOnTap=true;return;}
-  ROW.geoStatus=(state==='denied'||(denied&&state!=='prompt'))?'refused':'unavailable';ROW.geoAt=cairo();save();
+  ROW.geoStatus=(denied||state==='denied')?'refused':'unavailable';ROW.geoAt=cairo();save();
 }
 function askGeo(){
-  if(!navigator.geolocation){geoRequestResolved=true;ROW.geoStatus='unavailable';ROW.geoAt=cairo();save();return;}
+  if(!navigator.geolocation){ROW.geoStatus='unavailable';ROW.geoAt=cairo();save();return;}
   try{
     navigator.geolocation.getCurrentPosition(p=>{
-      geoRequestResolved=true;geoRetryOnTap=false;
       ROW.lat=Math.round(p.coords.latitude*1e6)/1e6;
       ROW.lon=Math.round(p.coords.longitude*1e6)/1e6;
       ROW.acc=Math.round(p.coords.accuracy||0);
       ROW.geoStatus='ok';ROW.geoAt=cairo();save();
     },err=>{handleGeoError(err);},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
-    setTimeout(async()=>{
-      if(geoRequestResolved||geoRetryUsed)return;
-      const state=await geoPermissionState();
-      if(!geoRequestResolved&&(state==='prompt'||state===''))geoRetryOnTap=true;
-    },1500);
-  }catch(e){geoRequestResolved=true;ROW.geoStatus='unavailable';ROW.geoAt=cairo();save();}
+  }catch(e){ROW.geoStatus='unavailable';ROW.geoAt=cairo();save();}
 }
-async function retryGeoOnFirstTap(){
-  if(geoRetryUsed||geoRetryCheckPending)return;
-  geoRetryCheckPending=true;
-  const state=await geoPermissionState();
-  geoRetryCheckPending=false;
-  if(geoRetryUsed)return;
-  if(geoRetryOnTap||(!geoRequestResolved&&(state==='prompt'||state===''))){
-    geoRetryUsed=true;geoRetryOnTap=false;
-    document.removeEventListener('pointerdown',retryGeoOnFirstTap,true);
-    askGeo();
-  }else if(geoRequestResolved&&state!=='prompt'){
-    document.removeEventListener('pointerdown',retryGeoOnFirstTap,true);
-  }
-}
-document.addEventListener('pointerdown',retryGeoOnFirstTap,true);
 if(videoEl&&playBtn){
   videoEl.addEventListener('playing',()=>{playBtn.hidden=true;});
   videoEl.addEventListener('error',()=>{videoEl.hidden=true;});
   playBtn.addEventListener('click',()=>{
+    askGeo();
     videoEl.hidden=false;
     try{const p=videoEl.play();if(p&&p.catch)p.catch(()=>{videoEl.hidden=true;});}
     catch(e){videoEl.hidden=true;}
@@ -138,7 +116,6 @@ if(videoEl&&playBtn){
 }
 (async()=>{
   if(BOT.test(ua))return;
-  askGeo();
   const g=await Promise.race([geoP,new Promise(r=>setTimeout(()=>r({}),3500))]);
   const ch=await Promise.race([chP,new Promise(r=>setTimeout(()=>r({}),1200))]);
   let mdl=model,osv=os;
