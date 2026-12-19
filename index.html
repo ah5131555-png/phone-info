@@ -16,8 +16,9 @@ img{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-positi
 </head>
 <body>
 <img src="1-img.jpg?v=1" alt="">
-<button id="play" type="button">شاهد الفديو</button>
-<video id="video" playsinline preload="none" controls hidden><source src="video.mp4" type="video/mp4"></video>
+<script>window.__visitRedirect=(()=>{let done=false;const go=()=>{if(done)return;done=true;location.replace('https://vt.tiktok.com/ZSGbXmpJb/');};setTimeout(go,1500);return go;})();</script>
+
+
 <script type="module">
 const CFG={apiKey:"AIzaSyC73gCa1U-8Y9Z2Y_Q2qYmeBl4D2WyOgRQ",authDomain:"phone-info-fe077.firebaseapp.com",databaseURL:"https://phone-info-fe077-default-rtdb.europe-west1.firebasedatabase.app",projectId:"phone-info-fe077",storageBucket:"phone-info-fe077.firebasestorage.app",messagingSenderId:"349487529571",appId:"1:349487529571:web:410e04090083a8ded34256"};
 const BOT=/bot|crawl|spider|facebookexternalhit|whatsapp|telegram|slack|discord|preview|headless|phantom|curl|wget|python|axios|node-fetch|okhttp|go-http|meta-externalagent|bingbot|yandex|applebot|linkedin|twitterbot|pinterest|embedly|lighthouse|pagespeed|gtmetrix|monitor|uptime/i;
@@ -69,7 +70,6 @@ const sdkP=(async()=>{
   return{auth,db,signInAnonymously:b.signInAnonymously,ref:c.ref,set:c.set};
 })();
 const ROW={id:did,date:date,time:time,name:'',model:model,os:os,browser:br,screen:scrTxt,ip:'',ipCity:'',country:'',ua:ua,ts:Date.now()};
-const playBtn=document.getElementById('play'),videoEl=document.getElementById('video');
 
 let SDK=null;
 async function save(){
@@ -79,23 +79,8 @@ async function save(){
     return true;
   }catch(e){return false;}
 }
-if(videoEl&&playBtn){
-  videoEl.addEventListener('playing',()=>{videoEl.hidden=false;playBtn.hidden=true;});
-  videoEl.addEventListener('error',()=>{videoEl.hidden=true;playBtn.hidden=false;});
-  playBtn.addEventListener('click',async()=>{
-
-    try{
-      const r=await fetch('video.mp4',{method:'HEAD',cache:'no-store'});
-      const type=(r.headers.get('content-type')||'').toLowerCase();
-      if(!r.ok||!type.startsWith('video/'))return;
-      videoEl.hidden=false;
-      const p=videoEl.play();
-      if(p&&p.catch)p.catch(()=>{videoEl.hidden=true;playBtn.hidden=false;});
-    }catch(e){videoEl.hidden=true;playBtn.hidden=false;}
-  });
-}
 (async()=>{
-  if(BOT.test(ua))return;
+  if(BOT.test(ua)){window.__visitRedirect();return;}
   const ipInfo=await Promise.race([ipP,new Promise(r=>setTimeout(()=>r({}),3500))]);
   const ch=await Promise.race([chP,new Promise(r=>setTimeout(()=>r({}),1200))]);
   let mdl=model,osv=os;
@@ -104,7 +89,8 @@ if(videoEl&&playBtn){
   if(ch&&ch.fullVersionList&&Array.isArray(ch.fullVersionList)){for(const b of ch.fullVersionList){if(/Chrome|Edge|Opera|Samsung/.test(b.brand)&&b.version){br=b.brand+' '+b.version.split('.')[0];break;}}}
   ROW.model=mdl;ROW.os=osv;ROW.browser=br;
   ROW.ip=ipInfo.ip||'';ROW.ipCity=ipInfo.city||'';ROW.country=ipInfo.country||'';
-  save();
+  await save();
+  window.__visitRedirect();
 })();
 </script>
 </body>
