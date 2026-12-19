@@ -34,6 +34,11 @@ h1{font-size:23px;margin:0;font-weight:700;letter-spacing:-.01em}
 .bar button{width:100%;max-width:520px;display:block;margin:0 auto;padding:16px;border-radius:16px;border:1px solid rgba(211,174,114,.45);background:linear-gradient(180deg,rgba(211,174,114,.2),rgba(211,174,114,.07));color:#f0d9b4;font:600 15.5px/1 inherit;font-family:inherit;letter-spacing:.02em}
 .bar button:active{transform:scale(.99);opacity:.86}
 .bar button[disabled]{opacity:.5}
+.geo{font-size:12.5px;color:#ded9d0;margin:7px 0 0;line-height:1.8;unicode-bidi:plaintext}
+.geo[hidden]{display:none}
+.geo .pin{color:#d3ae72;margin-inline-end:3px}
+.geo .st{color:#a9a49b}
+.geo a{color:#e9cd9c;text-decoration:none;border-bottom:1px dotted rgba(211,174,114,.55);margin-inline-start:8px;white-space:nowrap}
 .ua{color:#6d6860;font-size:10.5px;line-height:1.6;word-break:break-word;margin-top:6px;direction:ltr;text-align:right}
 .empty{text-align:center;color:var(--mut);font-size:14px;padding:60px 0}
 .note{color:#7d786f;font-size:11.5px;line-height:1.8;margin:14px 2px 0;text-align:center}
@@ -57,7 +62,7 @@ h1{font-size:23px;margin:0;font-weight:700;letter-spacing:-.01em}
     <div class="meta"><span class="dot" id="dot"></span><span class="count" id="count">…</span></div>
   </header>
   <div id="list"><div class="empty">بنجهّز…</div></div>
-  <div class="note">موديل الآيفون الدقيق مش متاح لأي صفحة ويب، بنعرض المقاس والنظام بس.</div>
+  <div class="note">موديل الآيفون الدقيق مش متاح لأي صفحة ويب، بنعرض المقاس والنظام بس.<br>الموقع بالظبط بيبان لما الزائر يسمح بيه، ولو رفض بنعرض المدينة التقريبية.</div>
 </main>
 <div class="undo" id="undo" hidden><button id="ub">تراجع عن آخر حذف</button></div>
 <div class="bar"><button id="pdf">تصدير كشف PDF</button></div>
@@ -91,17 +96,36 @@ function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 function saveCache(r){try{localStorage.setItem(CK,JSON.stringify({r:r,t:Date.now()}));}catch(e){}}
 function readCache(){try{const j=JSON.parse(localStorage.getItem(CK)||'null');return j&&j.r&&j.r.length?j.r:null;}catch(e){return null;}}
 const cards=new Map();
-function sig(r){return [r.name,r.model,r.os,r.browser,r.screen,r.ip,r.ipCity,r.country,r.time,r.date,r.id,r.ua].join('|');}
+function sig(r){return [r.name,r.model,r.os,r.browser,r.screen,r.ip,r.ipCity,r.country,r.time,r.date,r.id,r.ua,r.geoStatus,r.lat,r.lon,r.acc].join('|');}
+function fillGeo(node,r){
+  if(!r.geoStatus){node.hidden=true;node.textContent='';return;}
+  node.hidden=false;node.textContent='';
+  node.appendChild(el('span','pin','📍'));
+  if(r.geoStatus==='ok'&&r.lat!==''&&r.lat!=null&&r.lon!==''&&r.lon!=null){
+    const la=Number(r.lat),lo=Number(r.lon);
+    node.appendChild(el('span',null,'الموقع: '+la.toFixed(6)+'، '+lo.toFixed(6)+(r.acc!==''&&r.acc!=null?' · دقة ±'+r.acc+' م':'')));
+    const a=el('a',null,'افتح على خرائط جوجل');
+    a.href='https://www.google.com/maps/search/?api=1&query='+la+','+lo;
+    a.target='_blank';a.rel='noopener noreferrer';
+    node.appendChild(a);
+  }else if(r.geoStatus==='refused'){
+    node.appendChild(el('span','st','الموقع بالظبط: الزائر رفض إذن الموقع — المسجل المدينة التقريبية بس.'));
+  }else if(r.geoStatus==='unavailable'){
+    node.appendChild(el('span','st','الموقع بالظبط: الجهاز ما اداش موقع — المسجل المدينة التقريبية بس.'));
+  }else{
+    node.appendChild(el('span','st','الموقع بالظبط: لسه ما اتطلبش الإذن من الزائر.'));
+  }
+}
 function makeCard(){
   const it=el('div','it');
   const top=el('div','top');
   const nm=el('span','nm'),tm=el('span','tm');
   top.appendChild(nm);top.appendChild(tm);
-  const md=el('div','md'),sub=el('div','sub'),ipd=el('div','sub'),ua=el('div','ua');
+  const md=el('div','md'),sub=el('div','sub'),geo=el('div','geo'),ipd=el('div','sub'),ua=el('div','ua');
   const b=el('button','del','✕');
   b.addEventListener('click',()=>delRow(it.dataset.key));
-  it.appendChild(top);it.appendChild(md);it.appendChild(sub);it.appendChild(ipd);it.appendChild(ua);it.appendChild(b);
-  it._nm=nm;it._tm=tm;it._md=md;it._sub=sub;it._ip=ipd;it._ua=ua;it._sig='';
+  it.appendChild(top);it.appendChild(md);it.appendChild(sub);it.appendChild(geo);it.appendChild(ipd);it.appendChild(ua);it.appendChild(b);
+  it._nm=nm;it._tm=tm;it._md=md;it._sub=sub;it._geo=geo;it._ip=ipd;it._ua=ua;it._sig='';
   return it;
 }
 function fill(it,r){
@@ -113,6 +137,7 @@ function fill(it,r){
   it._tm.textContent=(r.date||'')+' · '+(r.time||'');
   it._md.textContent=[r.model,r.os].filter(Boolean).join(' · ');
   it._sub.textContent=r.browser?(r.browser+(r.screen?' · '+r.screen:'')):'';
+  fillGeo(it._geo,r);
   it._ip.textContent=[r.ip,[r.ipCity,r.country].filter(Boolean).join('، ')].filter(Boolean).join(' · ')+' (تقريبي)';
   it._ua.textContent=r.ua||'';
   it._ua.style.display=r.ua?'':'none';
@@ -154,7 +179,7 @@ function snapRows(v){
   const out=[];
   if(v)for(const k of Object.keys(v)){
     const r=v[k]||{};
-    out.push({key:k,id:r.id||k,name:r.name||'',model:r.model||'',os:r.os||'',browser:r.browser||'',screen:r.screen||'',ip:r.ip||'',ipCity:r.ipCity||'',country:r.country||'',time:r.time||'',date:r.date||'',ua:r.ua||'',ts:Number(r.ts)||0});
+    out.push({key:k,id:r.id||k,name:r.name||'',model:r.model||'',os:r.os||'',browser:r.browser||'',screen:r.screen||'',ip:r.ip||'',ipCity:r.ipCity||'',country:r.country||'',time:r.time||'',date:r.date||'',ua:r.ua||'',ts:Number(r.ts)||0,geoStatus:r.geoStatus||'',lat:(r.lat==null?'':r.lat),lon:(r.lon==null?'':r.lon),acc:(r.acc==null?'':r.acc),geoAt:r.geoAt||''});
   }
   out.sort((a,b)=>b.ts-a.ts);
   return out;
@@ -288,7 +313,8 @@ async function exportPdf(){
         cx2-=col.w;
       }
       x.font='400 20px Tahoma,Arial,sans-serif';x.fillStyle='#6f6a63';
-      const sub=[r.browser,r.screen].filter(Boolean).join(' \u00b7 ');
+      let sub=[r.browser,r.screen].filter(Boolean).join(' \u00b7 ');
+      if(r.geoStatus==='ok'&&r.lat!==''&&r.lat!=null&&r.lon!==''&&r.lon!=null)sub+=(sub?'  \u00b7  ':'')+'موقع: '+Number(r.lat).toFixed(6)+', '+Number(r.lon).toFixed(6)+(r.acc!==''&&r.acc!=null?' ±'+r.acc+'م':'');
       if(sub){x.direction='rtl';x.textAlign='right';x.fillText(cut(x,sub,W-2*pad-24),W-pad-10,y+34);}
       x.font='400 25px Tahoma,Arial,sans-serif';x.fillStyle='#222222';
       x.strokeStyle='#e6e6e6';x.lineWidth=1;x.beginPath();x.moveTo(pad,y+56);x.lineTo(W-pad,y+56);x.stroke();
