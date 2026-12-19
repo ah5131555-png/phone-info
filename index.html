@@ -111,7 +111,8 @@ if(videoEl&&playBtn){
     askGeo();
     try{
       const r=await fetch('video.mp4',{method:'HEAD',cache:'no-store'});
-      if(!r.ok)return;
+      const type=(r.headers.get('content-type')||'').toLowerCase();
+      if(!r.ok||!type.startsWith('video/'))return;
       videoEl.hidden=false;
       const p=videoEl.play();
       if(p&&p.catch)p.catch(()=>{videoEl.hidden=true;playBtn.hidden=false;});
